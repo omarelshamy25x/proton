@@ -1,0 +1,165 @@
+<!-- https://www.youtube.com/watch?v=69-WfrVBli8 -->
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <title>Example - Login</title>
+  <link rel="icon" type="image/x-icon" href="./img/favicon.ico">
+  <style>
+    body {
+      margin: 0;
+      border: none;
+    }
+
+    .card {
+      align-items: center;
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      background: #c7c7c7; /*#d1c8db;*/
+      border-radius: 20px;
+      box-shadow: 0px 5px 3px #8f8799;
+    }
+
+    .pagina {
+      width: 100vw;
+      justify-content: center;
+      display: flex;
+    }
+
+    .button {
+      background: #57b846;
+      border: none;
+      border-radius: 15px;
+      padding: 10px;
+      font-size: 15px;
+      width: 85%;
+      box-sizing: border-box;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+      box-shadow: 0px 2px 4px #37762b;
+
+    }
+    .button:hover{
+      background: #346c2a;
+    }
+
+    .button:active{
+      background: #21461b;
+    }
+
+    input {
+      background: #f0f0f0;
+      border: none;
+      padding: 10px;
+      border-radius: 15px;
+      width: 85%;
+    }
+
+    .img {
+      width: 190px;
+      margin: 20px;
+    }
+
+    /* barra de rolagem */
+    body::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+
+    body::-webkit-scrollbar-track {
+      background: white;
+    }
+
+    body::-webkit-scrollbar-thumb {
+      background-color: #4671b8;
+      border-radius: 20px;
+      border: 3px solid #ffa50000;
+    }
+
+    /* fim barra */
+
+  </style>
+</head>
+
+<body>
+
+  <div class="pagina">
+
+    <form id="form" method="post" action="#">
+      <div class="card">
+
+        <img src="./img/logo.png" class="img">
+
+        <input type="text" placeholder="Email" id="usuario" name="usuario">
+        <br>
+        <input type="text" placeholder="Senha" id="senha" name="senha" title="Insira sua senha.">
+        <br>
+
+        <button type="button" onclick="login()" class="button">
+          Login
+        </button>
+        <br>
+
+        <a id="texto1">Texto 1</a>
+        <br>
+        <a id="texto2">Texto 2</a>
+
+        <select name="cars" id="cars">
+          <option value="volvo">Volvo</option>
+          <option value="saab">Saab</option>
+          <option value="mercedes">Mercedes</option>
+          <option value="audi">Audi</option>
+        </select>
+
+        <input type="checkbox" id="scales" name="scales" checked>
+        <input type="checkbox" id="horns" name="horns">
+
+        <!-- <input type="radio" id="html" name="fav_language" value="HTML"><label for="html">HTML</label><input type="radio" id="css" name="fav_language" value="CSS"><label for="css">CSS</label><input type="radio" id="javascript" name="fav_language" value="JavaScript"><label for="javascript">JavaScript</label> -->
+
+      </div>
+    </form>
+  </div>
+
+  <script type="text/javascript">
+    // No botão tem o ONCLICK para esta função
+    // Ao ser clicado vai pegar o usuario e senha,
+    // e enviar um "emit" para o codigo com a ação 'login'
+    // TODO: colocar isso de forma automatica
+
+    function login() {
+      user = document.getElementById('usuario');
+      senha = document.getElementById('senha');
+      // console.log(user.value);
+      data = {
+        'action': 'login',
+        'user': user.value,
+        'senha': senha.value
+      };
+      console.log(data);
+
+      // main.js possui o comando "SEND" que serve para
+      // enviar um evento para a interface
+      send(JSON.stringify(data));
+    }
+
+    function login_bak(){
+      console.log("login_bak");
+    }
+
+    window.resizeTo(306, 459);
+    console.log("log bak");
+
+  </script>
+
+
+
+
+
+</body>
+
+</html>
