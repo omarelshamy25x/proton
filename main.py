@@ -21,7 +21,7 @@ class Gui:
         self.proton.signal('login', self.login)
 
         # INICIA O NAVEGADOR E SERVIDOR WEBSOCKET
-        # INICIA O CODIGO DO PROGRAMA EM UMA THREAD
+        # INICIA O CODIGO DO PROGRAMA EM UMA THREAD (self.inciia)
         # LOOP PRINCIPAL (AQUI TRAVA O CODIGO, RODA PELA THREAD)
         self.proton.start(self.inicia)
         print('**** encerra.....')
@@ -78,8 +78,8 @@ class Gui:
         #
         # sleep(2)
 
-        # path = f'{os.getcwd()}/src/login_bak.html'
-        # self.proton.newPage(path)
+        path = f'{os.getcwd()}/src/login_bak.html'
+        self.proton.newPage(path)
 
         # self.proton.setTextById('texto2', 'LOGADO COM SUCESSO')
 

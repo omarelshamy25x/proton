@@ -25,7 +25,7 @@ try {
 socket.addEventListener('open', (event) => {
   // TODO: colocar chave de verificação
   // socket.send('Hello Server!');
-  send('{"action":"sucess", "status":1}');
+  send('{"action":"success", "status":1}');
 });
 
 // mensagem recebida

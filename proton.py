@@ -13,6 +13,8 @@ setFormData (mandar JSON do PY pro JS para aplicar as configuração)
 Mandar Position/Size na URL
 Size no HTML para aplicar ao abrir
 MELHORAR MUDANÇA DE PÁGINAS
+
+Colocar servidor HTTP ao inves de arquivo
 '''
 
 import os, pyautogui
@@ -37,6 +39,10 @@ class Proton():
         self.hide_cmd = True
         self.signals = {}
         self.response_by_id = {}
+        self.change_window = False
+
+        # sinal da interface
+        self.signal('listen_textById', self.listen_textById)
 
     # funções internas
 
@@ -175,9 +181,18 @@ class Proton():
         print("\n\n>>> WAIT...\n\n")
         while 1:
             if self.socket and str(self.socket.state) == 'State.CLOSED':  # State.CLOSED
+                if self.change_window:
+                    self.count += 1
+                    if self.count <= 4:
+                        print('agurarda nova pagina')
+                        sleep(0.5)
+                        continue
+
                 self.active = False
                 print(">>>FECHANDO\n\n")
                 break
+            else:
+                self.count = 0
             # try:
             #     self.janela.size
             # except:
@@ -309,7 +324,7 @@ class Proton():
                 print("exit")
                 if self.active is True:
                     self.active = False
-                    # self.janela.close()
+                    self.janela.close()
                 break
         print('fechou ... Proton->wait')
 
@@ -332,6 +347,24 @@ class Proton():
         self.response_by_id[data['id']] = data['text']
         print(self.response_by_id)
 
+    # envia self.thread(self.func, arg1, arg2)
+    def thread(self, *args):
+        # print(args)
+        args = list(args)
+        func = args[0];
+        # print(func)
+        args = tuple(args[1:])
+        if(args):
+            th.start_new_thread(func, args)
+        else:
+            th.start_new_thread(func, tuple())
+
+    # ao receber SUCCESS
+    def newPageOpenned(self, dados):
+        print('interface aberta')
+        self.change_window = False
+        os.remove(self.path_)
+
 
     # **********************
     # FUNÇÕES FINAIS *******
@@ -348,40 +381,30 @@ class Proton():
         self.thread(*args)
         self.wait() # trava
 
-    def thread(self, *args):
-        # print(args)
-        args = list(args)
-
-        func = args[0];
-        # print(func)
-        args = tuple(args[1:])
-
-        if(args):
-            th.start_new_thread(func, args)
-        else:
-            th.start_new_thread(func, tuple())
-
     # ==> SOCKET
 
     # GET DATA (recebe resposta)
 
+    # Recebe dados do formulario
     def getFormData(self, id):
         # TODO: colocar na getByID
         # Colocar para ja chamar a função ao "submeter" o formulario
         print('F>getFormData')
         return self.getById(id, 'getFormData')
 
-    # input text / select
+    # input text / select (el.value)
     def getValueById(self, id):
         print('F>getValueById')
         return self.getById(id, 'getValueById')
 
+    # el.[object]
     def getObject(self, id, obj):
-        self.signal('listen_textById', self.listen_textById)
+        # self.signal('listen_textById', self.listen_textById)
         data = {'action': 'getById', 'id': id, 'type': 'getObject', 'obj': obj}
         self.send_signal(data)
         return self.wait_response(id)
 
+    # el.innerHTML
     def getTextById(self, id):
         print('F>getTextById')
         return self.getById(id, 'getTextById')
@@ -408,7 +431,7 @@ class Proton():
 
     def getById(self, id, tipo):
         # TODO: colocar esses EMITs como padrão
-        self.signal('listen_textById', self.listen_textById)
+        # self.signal('listen_textById', self.listen_textById)
 
         data = {'action': 'getById', 'id':id, 'type': tipo}
         print("JSON", data)
@@ -460,29 +483,36 @@ class Proton():
     def newPageStatic(self, path):
         # TODO: comparar com o location.href
         if os.path.exists(path):
+            script = '<script src="./main.js" type="text/javascript"></script>'
+
             f = open(path, 'r')
             html_ = f.read()
             f.close()
+
+            # html_ += script
             self.send_signal({'action':'newPage', 'page': html_})
         else:
             print('nao encontrado')
 
+
+    # apos fazer isso o window.close() nao funciona mais
     def newPage(self, path):
         if os.path.exists(path):
+
+            self.signal('success', self.newPageOpenned)
+
+            self.change_window = True
 
             script = '<script src="./main.js" type="text/javascript"></script>'
 
             with open(path, 'r') as f:
                 html = f.read()
-
             path_ = path+str(randint(1,100))+'.html'
-
             with open(path_, 'w') as g:
                 g.write(html+script)
 
-            path_ = path_.replace('\\','/')
-
-            self.send_signal({'action':'cmd', 'cmd': f'location.href = "{path_}";'})
+            self.path_ = path_.replace('\\','/')
+            self.send_signal({'action':'cmd', 'cmd': f'location.href = "{self.path_}?url={self.host}:{self.port}";'})
 
         else:
             print('nao encontrado')
