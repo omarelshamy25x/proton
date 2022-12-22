@@ -2,7 +2,7 @@
 #####   VERSÃO:            1.0.0
 #####   DESCRIÇÃO:         Codigo que vai usar a INTERFACE
 #####   DATA DA CRIAÇÃO:   12/12/2022
-#####   ÚLTIMA MOD.:       16/12/2022
+#####   ÚLTIMA MOD.:       22/12/2022
 #####   ESCRITO POR:       Osmar Jr
 
 from proton import *
@@ -79,6 +79,10 @@ class Gui:
         self.proton.setObject('senha', 'SENHA...', 'placeholder')
 
         self.proton.setTextById('texto2', 'LOGADO COM SUCESSO')
+
+        self.proton.setRadioChecked('fav_language', 'CSS')
+        sleep(2)
+        self.proton.getRadioChecked('fav_language')
 
 
     # função chamada pela interface

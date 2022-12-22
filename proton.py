@@ -2,7 +2,7 @@
 #####   VERSÃO:            1.0.0
 #####   DESCRIÇÃO:         INTERFACE UTILIZANDO HTML + CHOMIUM
 #####   DATA DA CRIAÇÃO:   12/12/2022
-#####   ÚLTIMA MOD.:       19/12/2022
+#####   ÚLTIMA MOD.:       22/12/2022
 #####   ESCRITO POR:       Osmar Jr
 
 # TODO LIST:
@@ -359,10 +359,10 @@ class Proton():
 
     # envia self.thread(self.func, arg1, arg2)
     def thread(self, *args):
-        # print(args)
+
         args = list(args)
         func = args[0];
-        # print(func)
+
         args = tuple(args[1:])
         if(args):
             th.start_new_thread(func, args)
@@ -447,6 +447,16 @@ class Proton():
 
         # aguarda resposta
         return self.wait_response(id)
+    
+    # GET RADIO BY NAME
+    def getRadioChecked(self, name):
+        data = {'action': 'getRadioChecked', 'name': name}
+        self.send_signal(data)
+        return self.wait_response(name)
+    
+    def setRadioChecked(self, name, value):
+        data = {'action':'setRadioChecked', 'name': name, 'value': value}
+        self.send_signal(data)
 
     # SET DATA
 
@@ -506,8 +516,6 @@ class Proton():
     def newPage(self, path):
         if os.path.exists(path):
 
-            # self.signal('success', self.newPageOpenned)
-
             self.change_window = True
 
             script = '<script src="./main.js" type="text/javascript"></script>'
@@ -546,20 +554,10 @@ class Proton():
 #         # pega texto no elemento id 'id2'
 #         text = self.proton.getTextById('id2')
 #         print("TEXTO", text)
-#         self.proton.location('https://example.com') # abre outro arquivo
+          # abre nova pagina
+#         path = f'{os.getcwd()}/src/login_bak.html'
+#         self.proton.newPage(path)
 
-
-'''
-DICAS PARA O HTML / JS
-
-* Deixar tudo inline
-* Definir o tamanho: <html height="400" width="300">
-* Usar type="button" nos formularios
-* Usar ID para identificar os elementos a serem utilizados (Set/Get)
-* Nunca usar href no <a>
-* Não usar as palavras reservadas do JS
-* Funções reservadas: send, processa, encerra, getFormData
-'''
 
 
 # import os,_thread;

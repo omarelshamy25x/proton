@@ -2,7 +2,7 @@
 #####   VERSÃO:            1.0.0
 #####   DESCRIÇÃO:         Codigo que rodará Local-side no navegador para realizar a comunicação
 #####   DATA DA CRIAÇÃO:   12/12/2022
-#####   ÚLTIMA MOD.:       16/12/2022
+#####   ÚLTIMA MOD.:       22/12/2022
 #####   ESCRITO POR:       Osmar Jr
 */
 // url = document.currentScript.getAttribute('url');
@@ -22,7 +22,7 @@ if (root.getAttribute('width') != null && root.getAttribute('height') != null) {
   window.resizeTo(root.getAttribute('width'), root.getAttribute('height'));
 
   // impede que movam a janela
-  window.addEventListener("resize", function() {
+  window.addEventListener("resize", function () {
     window.resizeTo(root.getAttribute('width'), root.getAttribute('height'));
   });
 
@@ -57,7 +57,7 @@ socket.addEventListener('close', (event) => {
 
 // botao direito
 // TODO: CRIAR UM MENU PERSONALIZADO
-document.oncontextmenu = document.body.oncontextmenu = function(ev) {
+document.oncontextmenu = document.body.oncontextmenu = function (ev) {
   // console.log(ev)
   console.log('direito');
   console.log(ev.clientX + " " + ev.clientY);
@@ -152,7 +152,46 @@ function processa(data_str) {
       }
 
       break;
-      // el.text(text)
+    // el.text(text)
+
+    case 'setRadioChecked':
+      name_ = data['name'];
+      value = data['value'];
+
+      el = document.getElementsByName(name_);
+
+      if (el.length > 0) {
+        el.forEach((e) => {
+          if (e.value == value) {
+            e.checked = true;
+            return;
+          }
+        })
+      }
+
+      break;
+
+    case 'getRadioChecked':
+      name_ = data['name'];
+      el = document.getElementsByName(name_);
+
+      resp = {
+        'action': 'listen_textById',
+        'id': name_,
+      }
+      text = null;
+
+      if (el.length > 0) {
+        el.forEach((e) => {
+          if (e.checked) {
+            text = e.value;
+          }
+        })
+      }
+
+      resp['text'] = text;
+      send(JSON.stringify(resp));
+      break;
 
     case 'getById':
       text = data['text'];
@@ -201,9 +240,7 @@ function processa(data_str) {
       break;
 
     case 'cmd':
-      // var theInstructions = "alert('Hello World'); var x = 100";
-      // var F=new Function (theInstructions);
-      // return(F());
+
       cmd = data['cmd'];
       eval(cmd);
       break;
@@ -213,17 +250,10 @@ function processa(data_str) {
       document.getRootNode().documentElement.innerHTML = page;
       break;
 
-
     default:
 
   }
 }
-
-// function onCLick(element, data = null) {
-//   console.log(element);
-//   console.log(data);
-//   send(data);
-// }
 
 function getFormData(el) {
   if (el) {
