@@ -13,9 +13,8 @@ DICAS PARA O HTML / JS
 * Funções reservadas: send, processa, encerra, getFormData
 
 
-# >>> Exemplo de como utilizar
+# Exemplo de como utilizar
 class Gui:
-    # INICIA INTERFACE
     def __init__(self):
         path = f'{os.getcwd()}/src/login.html'
         self.proton = Proton(path)
@@ -23,7 +22,6 @@ class Gui:
         self.proton.hide_cmd = False
         self.proton.signal('login', self.login)
         self.proton.start(self.inicia, 'texto', 'texto2')
-
     def inicia(self, texto, texto2):
         print("CODIDO DO PROGRAMA")
         self.proton.resize(320,400)
