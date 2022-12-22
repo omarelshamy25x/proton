@@ -7,11 +7,26 @@
 */
 // url = document.currentScript.getAttribute('url');
 
+// pega parametros GET da URL
 var urlAtual = window.location.href;
 var urlClass = new URL(urlAtual);
 var url = urlClass.searchParams.get("url");
 
 console.log(url);
+
+// redimensiona janela
+var root = document.getRootNode().documentElement;
+
+if (root.getAttribute('width') != null && root.getAttribute('height') != null) {
+  console.log("REDIMENSIONA");
+  window.resizeTo(root.getAttribute('width'), root.getAttribute('height'));
+
+  // impede que movam a janela
+  window.addEventListener("resize", function() {
+    window.resizeTo(root.getAttribute('width'), root.getAttribute('height'));
+  });
+
+}
 
 // conecta no WebSocket
 try {
@@ -39,6 +54,15 @@ socket.addEventListener('close', (event) => {
   console.log('servidor fechado');
   encerra();
 });
+
+// botao direito
+// TODO: CRIAR UM MENU PERSONALIZADO
+document.oncontextmenu = document.body.oncontextmenu = function(ev) {
+  // console.log(ev)
+  console.log('direito');
+  console.log(ev.clientX + " " + ev.clientY);
+  return false;
+}
 
 function encerra() {
   console.log('encerrando...');
@@ -94,14 +118,13 @@ function processa(data_str) {
       break;
 
     case 'setById':
-      // console('setTextById');
       text = data['text'];
       id = data['id'];
       tipo = data['type'];
 
       el = document.getElementById(id);
 
-      if(el == null) return false;
+      if (el == null) return false;
 
       console.log(tipo);
 
@@ -121,7 +144,7 @@ function processa(data_str) {
 
         case 'setObject':
           obj = data['obj'];
-          eval('el.' + obj + ' = "'+data['text']+'";');
+          eval('el.' + obj + ' = "' + data['text'] + '";');
           break;
 
         default:
@@ -138,7 +161,7 @@ function processa(data_str) {
 
       el = document.getElementById(id);
 
-      if(el == null) return false;
+      if (el == null) return false;
 
       resp = {
         'action': 'listen_textById',
@@ -203,7 +226,6 @@ function processa(data_str) {
 // }
 
 function getFormData(el) {
-  // el = document.getElementById(id);
   if (el) {
     data_form = {};
     f = new FormData(el);
@@ -217,12 +239,6 @@ function getFormData(el) {
 
 }
 
-document.oncontextmenu = document.body.oncontextmenu = function(ev) {
-  // console.log(ev)
-  console.log('direito');
-  console.log(ev.clientX + " " + ev.clientY);
-  return false;
-}
 
 // document.addEventListener('contextmenu', event => event.preventDefault());
 

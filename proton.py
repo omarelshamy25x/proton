@@ -15,6 +15,8 @@ Size no HTML para aplicar ao abrir
 MELHORAR MUDANÇA DE PÁGINAS
 
 Colocar servidor HTTP ao inves de arquivo
+
+CONSUMO MEDIO: python (26-31MB), JANELA (10MB)
 '''
 
 import os, pyautogui
@@ -26,6 +28,7 @@ import subprocess
 from random import randint
 from time import sleep
 
+
 class Proton():
     def __init__(self, path):
         self.active = None
@@ -34,17 +37,20 @@ class Proton():
         self.init_size = 400, 560
         self.init_position = 0, 0
         self.message_s = []
-        self.message_r = []
+        # self.message_r = []
         self.janela = None
         self.hide_cmd = True
         self.signals = {}
         self.response_by_id = {}
         self.change_window = False
 
-        # sinal da interface
+        # sinal da interface (PADROES)
+        self.signal('success', self.newPageOpenned)
         self.signal('listen_textById', self.listen_textById)
 
-    # funções internas
+    #################
+    # FUNÇÕES INTERNAS
+    #################
 
     def inicia(self):
         # LOOP PRINCIPAL
@@ -69,12 +75,15 @@ class Proton():
         if os.path.exists(self.path):
             with open(self.path, 'r') as f:
                 html = f.read()
-            self.path_ = self.path+str(randint(1,100))+'.html'
+            # self.path_ = self.path+str(randint(1,1000))+'.html'
+            self.path_ = self.path+str(randint(999,10000))+'.html'
             with open(self.path_, 'w') as g:
                 g.write(html+script)
         else:
             self.active = False
             raise Exception('Sem arquivo HTML')
+
+        # p = self.path_
 
         # TODO: colocar senha de verificação
         url = f'{self.path_}?url={self.host}:{self.port}'
@@ -86,7 +95,9 @@ class Proton():
         self.get_window()
         print('fim window\n')
 
-        os.remove(self.path_)
+        # sleep(2)
+        # PS: TAVA BUGANDO AQUI
+        # os.remove(self.path_)
 
         print('janela\n')
         th.start_new_thread(self.wait_window_action, tuple())
@@ -159,6 +170,7 @@ class Proton():
 
     # COLOCA A FUNÇÃO A SER EXECUTADA AO RECEBER UM COMANDO
     # (função void, já que nao vai retornar nada)
+    # TODO: colocar tambem o numero de parametros
     def signal(self, action, function):
         print('EMIT>>>')
         print(function)
@@ -173,6 +185,7 @@ class Proton():
         asyncio.run(self.wait_connection())
 
     def aguarda_mensagem(self):
+        # trava 
         asyncio.run(self.__send())
 
     # ATUALMENTE APENAS VERIFICA SE FECHOU
@@ -181,6 +194,7 @@ class Proton():
         print("\n\n>>> WAIT...\n\n")
         while 1:
             if self.socket and str(self.socket.state) == 'State.CLOSED':  # State.CLOSED
+                # nao fecha o script caso esteja trocando a URL
                 if self.change_window:
                     self.count += 1
                     if self.count <= 4:
@@ -200,24 +214,29 @@ class Proton():
             #     self.active = False
             #     break
 
-            sleep(0.2)
+            sleep(0.05)
 
     # FUNÇÃO SINCRONA QUE ENVIA O SINAL PARA A JANELA
     # TODO: remover while daqui e deixar o if self.socket na funcao __send
+    # Testar ela assincrona
     def send_signal(self, data):
-        message = json.dumps(data)
-        while 1:
-            # agurarda abrir a conexao (quando colocar na list pode tirar)
-            if self.socket:
-                self.message_s.append(message)
-                break
-            else:
-                sleep(0.001)
+        self.message_s.append(json.dumps(data))
+
+        # message = json.dumps(data)
+        # while 1:
+        #     # agurarda abrir a conexao (quando colocar na list pode tirar)
+        #     # verifica o OPEN
+        #     if self.socket:
+        #         self.message_s.append(message)
+        #         break
+        #     else:
+        #         sleep(0.001)
 
     # RECEBE MENSAGEM SOCKET DA JANELA
     async def echo(self, websocket, client):
         # aceita apenas uma conexao
         if self.socket and str(self.socket.state) == 'State.OPEN':  # State.CLOSED
+            await websocket.close()
             print('já conectado')
             return False
 
@@ -228,37 +247,33 @@ class Proton():
             self.processa(message)
 
     # ENVIA MENSAGEM SOCKET PARA A JANELA
-    # TODO: colocar try ou 'if self.socket'
     async def __send(self):
         while 1:
-            if self.message_s:
+            # agurarda len(message_s) > 0 e o servidor estar aberto
+            if self.message_s and self.socket and str(self.socket.state) == 'State.OPEN':
                 print(self.message_s)
                 await self.socket.send(self.message_s[0])
-                # self.message_s = None
                 del self.message_s[0]
             sleep(0.001)
 
     # AGUARDA O NAVEGADOR SE CONECTAR
-    # TODO: aceitar apenas uma conexão e parar
     async def wait_connection(self):
         async with websockets.serve(self.echo, self.host, self.port):
-            print('\n\nNEW CONN\n\n')
             await asyncio.Future()  # run forever
 
         print('fim conn')
 
     # INICIA NAVEGADOR (CHROMIUM)
-    # TODO: ver como bloquear o devtools
     def abre_navegador(self, url):
         ############ PATH BROWSER
         path_sys = os.environ
         find_browser = False
         # "C:\Program Files\Mozilla Firefox\firefox.exe" -kiosk -private-window https://example.com
         location = {
+                    "msedge": "\\Microsoft\\Edge\\Application",
                     'chrome': "\\Google\\Chrome\\Application",
                     'chromium': "\\Chromium\\Application",
                     'brave': "\\BraveSoftware\\Brave-Browser\\Application",
-                    "msedge": "\\Microsoft\\Edge\\Application",
                     "CCleanerBrowser": "\\CCleaner Browser\\Application",
                     # "firefox": "\\Mozilla Firefox",
                     # 'next': "\\Example\\Brave",
@@ -296,22 +311,17 @@ class Proton():
         arguments += f' --user-data-dir={temp_path}'
         arguments += f' --allow-file-access-from-files --incognito --as-browser --force-app-mode1 --disable-extensions'
 
+        # PS
+        # arguments += f' --disk-cache-dir={temp_path}'+str(self.port) # nao resolveu
+
         # Colocando o user-data-dir consegui resolveu o problema de nao abrir ja no tamanho certo
         # só que deve gerar uma pasta para cada nova configuração
         # PS: não da certo usar user-data pois gera muito lixo (12-20MB por janela)
-
-        # os.mkdir(temp_path)
-        # os.makedirs(temp_path)
-        # input('VER'+temp_path)
 
         cmd = f'"{path_browser}" {arguments} --app="{url}"'
         print(cmd)
         print("iniciando subprocess")
         subprocess.Popen(cmd)
-
-        # os.remove(temp_path)
-        # import shutil
-        # shutil.rmtree(temp_path)
 
     # LOOP FORA DA THREAD PARA MANTER O PROGRAMA ABERTO
     # Vai travar o codigo. Tudo o que for rodar, tem que iniciar
@@ -370,16 +380,16 @@ class Proton():
     # FUNÇÕES FINAIS *******
     # **********************
 
-    # Inicia o websocketServer e abre o navegador
+    # TODO TESTAR DEIXAR A INTERFACE NA THREAD E A FUNCAO NORMAL 
+    # Inicia o websocketServer, abre o navegador e inica a função externa
     def start(self, *args):
         # inicia codigo da interface
-        # print('start')
         th.start_new_thread(self.inicia, tuple())
-        # print('start1')
 
         # incia o processo princial (externo)
         self.thread(*args)
         self.wait() # trava
+
 
     # ==> SOCKET
 
@@ -430,8 +440,6 @@ class Proton():
         # varrer o name e pegar o "checked"
 
     def getById(self, id, tipo):
-        # TODO: colocar esses EMITs como padrão
-        # self.signal('listen_textById', self.listen_textById)
 
         data = {'action': 'getById', 'id':id, 'type': tipo}
         print("JSON", data)
@@ -474,7 +482,7 @@ class Proton():
     def resize(self, *size):
         self.janela.resizeTo(*size)
 
-    # abre outro HTML
+    # abre outro HTML (vai desconectar o socket)
     def location(self, url):
         data = {'action': 'url', 'url':url}
         self.send_signal(data)
@@ -494,12 +502,11 @@ class Proton():
         else:
             print('nao encontrado')
 
-
-    # apos fazer isso o window.close() nao funciona mais
+    # PS: apos fazer isso o window.close() nao funciona mais
     def newPage(self, path):
         if os.path.exists(path):
 
-            self.signal('success', self.newPageOpenned)
+            # self.signal('success', self.newPageOpenned)
 
             self.change_window = True
 
@@ -507,7 +514,7 @@ class Proton():
 
             with open(path, 'r') as f:
                 html = f.read()
-            path_ = path+str(randint(1,100))+'.html'
+            path_ = path+str(randint(1,1000))+'.html'
             with open(path_, 'w') as g:
                 g.write(html+script)
 
@@ -540,3 +547,20 @@ class Proton():
 #         text = self.proton.getTextById('id2')
 #         print("TEXTO", text)
 #         self.proton.location('https://example.com') # abre outro arquivo
+
+
+'''
+DICAS PARA O HTML / JS
+
+* Deixar tudo inline
+* Definir o tamanho: <html height="400" width="300">
+* Usar type="button" nos formularios
+* Usar ID para identificar os elementos a serem utilizados (Set/Get)
+* Nunca usar href no <a>
+* Não usar as palavras reservadas do JS
+* Funções reservadas: send, processa, encerra, getFormData
+'''
+
+
+# import os,_thread;
+# for n in range(15):__import__('time').sleep(2);_thread.start_new_thread(os.system, ('start python main.py',))
