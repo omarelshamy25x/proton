@@ -39,6 +39,10 @@ class Gui:
         self.proton.setTextById('texto2', 'mudando ID...')
 
         sleep(1)
+
+        path = f'{os.getcwd()}/src/login_bak.html'
+        self.proton.newPage(path)
+
         # pega texto no id 'texto1'
         # from datetime import datetime
         # t0 = datetime.timestamp(datetime.now())
@@ -74,14 +78,7 @@ class Gui:
 
         self.proton.setObject('senha', 'SENHA...', 'placeholder')
 
-        # self.proton.send_signal({'action':'cmd', 'cmd': 'document.getRootNode().documentElement.innerHTML = "Desconectado...";'})
-        #
-        # sleep(2)
-
-        path = f'{os.getcwd()}/src/login_bak.html'
-        self.proton.newPage(path)
-
-        # self.proton.setTextById('texto2', 'LOGADO COM SUCESSO')
+        self.proton.setTextById('texto2', 'LOGADO COM SUCESSO')
 
 
     # função chamada pela interface
@@ -91,4 +88,5 @@ class Gui:
         self.proton.setTextById('texto1', 'Logado em '+data['user'])
 
 if __name__ == '__main__':
+    print('instanciando')
     gui = Gui()
