@@ -38,7 +38,7 @@ class Gui:
         # self.proton.janela.maximize()
         self.proton.setTextById('texto2', 'mudando ID...')
 
-        sleep(1)
+        sleep(2)
 
         path = f'{os.getcwd()}/src/login_bak.html'
         self.proton.newPage(path)

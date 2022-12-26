@@ -77,6 +77,7 @@ class Proton():
                 html = f.read()
             # self.path_ = self.path+str(randint(1,1000))+'.html'
             self.path_ = self.path+str(randint(999,10000))+'.html'
+            print(self.path_,'PATH\n')
             with open(self.path_, 'w') as g:
                 g.write(html+script)
         else:
@@ -222,6 +223,7 @@ class Proton():
     def send_signal(self, data):
         self.message_s.append(json.dumps(data))
 
+        # # descontinuada
         # message = json.dumps(data)
         # while 1:
         #     # agurarda abrir a conexao (quando colocar na list pode tirar)
@@ -297,9 +299,11 @@ class Proton():
             if find_browser: break
 
         if not find_browser:
+            # TODO: INSTALAR UM NAVEGADOR
             print("Houve um erro")
             self.active = False
             raise Exception('Base para a interface não encontrada')
+
         print(path_browser)
 
         # temp_path = f'{path_sys[ "TEMP"]}\\proton_gui_data_{self.port}'
@@ -359,7 +363,6 @@ class Proton():
 
     # envia self.thread(self.func, arg1, arg2)
     def thread(self, *args):
-
         args = list(args)
         func = args[0];
 
@@ -454,10 +457,6 @@ class Proton():
         self.send_signal(data)
         return self.wait_response(name)
     
-    def setRadioChecked(self, name, value):
-        data = {'action':'setRadioChecked', 'name': name, 'value': value}
-        self.send_signal(data)
-
     # SET DATA
 
     def checkId(self, text, id):
@@ -480,6 +479,12 @@ class Proton():
     def setById(self, id, text, tipo):
         data = {'action':'setById', 'text':text,'id': id, 'type': tipo}
         self.send_signal(data)
+
+    # SET RADIO BY NAME    
+    def setRadioChecked(self, name, value):
+        data = {'action':'setRadioChecked', 'name': name, 'value': value}
+        self.send_signal(data)
+
 
     # ==> JANELA
 
@@ -513,6 +518,7 @@ class Proton():
             print('nao encontrado')
 
     # PS: apos fazer isso o window.close() nao funciona mais
+    # testar window.open() ao inves de href
     def newPage(self, path):
         if os.path.exists(path):
 
@@ -527,6 +533,7 @@ class Proton():
                 g.write(html+script)
 
             self.path_ = path_.replace('\\','/')
+            print(self.path_,'PATH\n')
             self.send_signal({'action':'cmd', 'cmd': f'location.href = "{self.path_}?url={self.host}:{self.port}";'})
 
         else:

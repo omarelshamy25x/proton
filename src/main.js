@@ -5,7 +5,6 @@
 #####   ÚLTIMA MOD.:       22/12/2022
 #####   ESCRITO POR:       Osmar Jr
 */
-// url = document.currentScript.getAttribute('url');
 
 // pega parametros GET da URL
 var urlAtual = window.location.href;
@@ -14,13 +13,14 @@ var url = urlClass.searchParams.get("url");
 
 console.log(url);
 
-// redimensiona janela
 var root = document.getRootNode().documentElement;
+var titulo_original = null;
 
+// redimensiona janela
 if (root.getAttribute('width') != null && root.getAttribute('height') != null) {
   console.log("REDIMENSIONA");
   window.resizeTo(root.getAttribute('width'), root.getAttribute('height'));
-
++
   // impede que movam a janela
   window.addEventListener("resize", function () {
     window.resizeTo(root.getAttribute('width'), root.getAttribute('height'));
@@ -28,7 +28,7 @@ if (root.getAttribute('width') != null && root.getAttribute('height') != null) {
 
 }
 
-// conecta no WebSocket
+// conecta ao WebSocket
 try {
   socket = new WebSocket('ws://' + url);
 } catch (e) {
@@ -66,7 +66,8 @@ document.oncontextmenu = document.body.oncontextmenu = function (ev) {
 
 function encerra() {
   console.log('encerrando...');
-  document.getRootNode().documentElement.innerHTML = 'Desconectado...';
+  root.innerHTML = 'Desconectado...';
+  document.title = '...';
   window.close();
 }
 
@@ -75,7 +76,19 @@ function send(message) {
   socket.send(message);
 }
 
-titulo_original = null;
+function getFormData(el) {
+  if (el) {
+    data_form = {};
+    f = new FormData(el);
+    for (const [key, value] of f) {
+      console.log(`${key}: ${value}\n`);
+      data_form[key] = value;
+    }
+    console.log(data_form);
+    return data_form;
+  }
+
+}
 
 // processa resposta recebida
 function processa(data_str) {
@@ -87,6 +100,12 @@ function processa(data_str) {
   }
 
   console.log(data);
+
+  if (!('action' in data)) {
+    console.log("sem action")
+    return;
+  }
+
   console.log(data['action']);
 
   switch (data['action']) {
@@ -113,7 +132,7 @@ function processa(data_str) {
       break;
 
     case 'close':
-      document.getRootNode().documentElement.innerHTML = 'fechando...';
+      root.innerHTML = 'fechando...';
       window.close();
       break;
 
@@ -179,6 +198,7 @@ function processa(data_str) {
         'action': 'listen_textById',
         'id': name_,
       }
+
       text = null;
 
       if (el.length > 0) {
@@ -247,28 +267,13 @@ function processa(data_str) {
 
     case 'newPage':
       page = data['page'];
-      document.getRootNode().documentElement.innerHTML = page;
+      root.innerHTML = page;
       break;
 
     default:
 
   }
 }
-
-function getFormData(el) {
-  if (el) {
-    data_form = {};
-    f = new FormData(el);
-    for (const [key, value] of f) {
-      console.log(`${key}: ${value}\n`);
-      data_form[key] = value;
-    }
-    console.log(data_form);
-    return data_form;
-  }
-
-}
-
 
 // document.addEventListener('contextmenu', event => event.preventDefault());
 
