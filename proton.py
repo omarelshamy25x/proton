@@ -1,9 +1,9 @@
-#####   NOME:              proton.py
-#####   VERSÃO:            1.0.0
-#####   DESCRIÇÃO:         INTERFACE UTILIZANDO HTML + CHOMIUM
-#####   DATA DA CRIAÇÃO:   12/12/2022
-#####   ÚLTIMA MOD.:       22/12/2022
-#####   ESCRITO POR:       Osmar Jr
+# NOME:              proton.py
+# VERSÃO:            1.0.0
+# DESCRIÇÃO:         INTERFACE UTILIZANDO HTML + CHOMIUM
+# DATA DA CRIAÇÃO:   12/12/2022
+# ÚLTIMA MOD.:       22/12/2022
+# ESCRITO POR:       Osmar Jr
 
 # TODO LIST:
 '''
@@ -19,7 +19,8 @@ Colocar servidor HTTP ao inves de arquivo
 CONSUMO MEDIO: python (26-31MB), JANELA (10MB)
 '''
 
-import os, pyautogui
+import os
+import pyautogui
 import _thread as th
 import asyncio
 import websockets
@@ -57,15 +58,16 @@ class Proton():
 
         print('start')
         if self.hide_cmd:
-            __import__('ctypes').WinDLL('user32').ShowWindow(__import__('ctypes').WinDLL('kernel32').GetConsoleWindow(), 0)
+            __import__('ctypes').WinDLL('user32').ShowWindow(
+                __import__('ctypes').WinDLL('kernel32').GetConsoleWindow(), 0)
 
         th.start_new_thread(self.inicia_socket, tuple())
         th.start_new_thread(self.aguarda_mensagem, tuple())
 
         # define o endereço
         self.host = '127.1.1.1'
-        self.port = randint(10000,20000)  #escolhe a porta aleatoriamente
-
+        # self.port = randint(10000, 20000)  # escolhe a porta aleatoriamente
+        self.port = self.free_port()  # 1ms
         # adiciona o script ao HTML
         # TODO: COLOCAR NO TEMP E DELETAR JUNTO COM O HTML
         script = '<script src="./main.js" type="text/javascript"></script>'
@@ -76,21 +78,19 @@ class Proton():
             with open(self.path, 'r') as f:
                 html = f.read()
             # self.path_ = self.path+str(randint(1,1000))+'.html'
-            self.path_ = self.path+str(randint(999,10000))+'.html'
-            print(self.path_,'PATH\n')
+            self.path_ = self.path+str(randint(999, 10000))+'.html'
+            print(self.path_, 'PATH\n')
             with open(self.path_, 'w') as g:
                 g.write(html+script)
         else:
             self.active = False
             raise Exception('Sem arquivo HTML')
 
-        # p = self.path_
-
         # TODO: colocar senha de verificação
         url = f'{self.path_}?url={self.host}:{self.port}'
         print('abre navegador\n')
 
-        self.abre_navegador(url)  #5ms
+        self.abre_navegador(url)  # 5ms
         print('fim navegador\n')
 
         self.get_window()
@@ -107,6 +107,17 @@ class Proton():
         # TODO: testar se esse while é relevante
         # while self.active is True:
         #     sleep(1)
+    
+    @staticmethod
+    def free_port():
+        # Escolhe uma porta livre para iniciar
+        import socket
+        free_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        free_socket.bind(('0.0.0.0', 0))
+        free_socket.listen(5)
+        port = free_socket.getsockname()[1]
+        free_socket.close()
+        return port
 
     # COLOCA A JANELA ABERTA EM self.janela
     # Todos os comandos da pyautogui poderao ser executados sobre ela
@@ -123,7 +134,8 @@ class Proton():
             # demorando 1.3s (Ver como reduzir) >>>
             # demorando 60ms agora
             janelas = pyautogui.getWindowsWithTitle(titulo)
-            if janelas: break
+            if janelas:
+                break
 
         if janelas:
 
@@ -161,7 +173,7 @@ class Proton():
         if action in self.signals:
             # pega funcao correspondente ao emit
             f = self.signals[action]
-            print('executando emit',f)
+            print('executando emit', f)
             # executa funcao (De preferencia VOID)
             # verificar se essa função recebe parametros
             f(dados)
@@ -177,7 +189,7 @@ class Proton():
         print(function)
         if callable(function) is True:
             self.signals[action] = function
-            print('SIGNALS',self.signals)
+            print('SIGNALS', self.signals)
         else:
             print('Not callable')
 
@@ -186,7 +198,7 @@ class Proton():
         asyncio.run(self.wait_connection())
 
     def aguarda_mensagem(self):
-        # trava 
+        # trava
         asyncio.run(self.__send())
 
     # ATUALMENTE APENAS VERIFICA SE FECHOU
@@ -199,7 +211,7 @@ class Proton():
                 if self.change_window:
                     self.count += 1
                     if self.count <= 4:
-                        print('agurarda nova pagina')
+                        print('aguarda nova pagina')
                         sleep(0.5)
                         continue
 
@@ -218,8 +230,7 @@ class Proton():
             sleep(0.05)
 
     # FUNÇÃO SINCRONA QUE ENVIA O SINAL PARA A JANELA
-    # TODO: remover while daqui e deixar o if self.socket na funcao __send
-    # Testar ela assincrona
+    # TODO: remover while daqui e deixar o if self.socket na funcao __send (FEITO)
     def send_signal(self, data):
         self.message_s.append(json.dumps(data))
 
@@ -267,24 +278,27 @@ class Proton():
 
     # INICIA NAVEGADOR (CHROMIUM)
     def abre_navegador(self, url):
-        ############ PATH BROWSER
+        # PATH BROWSER
         path_sys = os.environ
         find_browser = False
         # "C:\Program Files\Mozilla Firefox\firefox.exe" -kiosk -private-window https://example.com
         location = {
-                    "msedge": "\\Microsoft\\Edge\\Application",
-                    'chrome': "\\Google\\Chrome\\Application",
-                    'chromium': "\\Chromium\\Application",
-                    'brave': "\\BraveSoftware\\Brave-Browser\\Application",
-                    "CCleanerBrowser": "\\CCleaner Browser\\Application",
-                    # "firefox": "\\Mozilla Firefox",
-                    # 'next': "\\Example\\Brave",
-                    }
+            'next': "\\Example\\Brave",
+            
+            "msedge": "\\Microsoft\\Edge\\Application",
+            'chrome': "\\Google\\Chrome\\Application",
+            'chromium': "\\Chromium\\Application",
+            'brave': "\\BraveSoftware\\Brave-Browser\\Application",
+            "CCleanerBrowser": "\\CCleaner Browser\\Application",
+            # "firefox": "\\Mozilla Firefox",
+            # 'next': "\\Example\\Brave",
+        }
 
         x86 = ' (x86)'
-        path =  [   path_sys['PROGRAMFILES'].replace(x86,'')+x86, # garante que tenha o x86
-                    path_sys["PROGRAMFILES"].replace(x86,''), # garante que não tenha o x86
-                    path_sys['LOCALAPPDATA'] ]
+        path = [path_sys['PROGRAMFILES'].replace(x86, '')+x86,  # garante que tenha o x86
+                path_sys["PROGRAMFILES"].replace(
+                    x86, ''),  # garante que não tenha o x86
+                path_sys['LOCALAPPDATA']]
 
         # print(path)
 
@@ -296,7 +310,8 @@ class Proton():
                     path_browser = f"{path_browser}\\{navegador}.exe"
                     find_browser = True
                     break
-            if find_browser: break
+            if find_browser:
+                break
 
         if not find_browser:
             # TODO: INSTALAR UM NAVEGADOR
@@ -314,6 +329,17 @@ class Proton():
         arguments = f' --window-size={self.init_size[0]},{self.init_size[1]} --window-position={self.init_position[0]},{self.init_position[1]}'
         arguments += f' --user-data-dir={temp_path}'
         arguments += f' --allow-file-access-from-files --incognito --as-browser --force-app-mode1 --disable-extensions'
+
+        # arguments += ' --start-fullscreen'
+
+        # arguments = [
+
+        #     f'window-size={self.init_size[0]},{self.init_size[1]}',
+        #     f'window-position={self.init_position[0]},{self.init_position[1]}',
+        #     f'user-data-dir={temp_path}',
+        #     'allow-file-access-from-files','incognito','as-browser','force-app-mode1','disable-extensions',
+
+        # ]
 
         # PS
         # arguments += f' --disk-cache-dir={temp_path}'+str(self.port) # nao resolveu
@@ -349,14 +375,14 @@ class Proton():
         self.timeout = 2
         for n in range(self.timeout*100):
             if id in self.response_by_id:
-                text = self.response_by_id[id];
+                text = self.response_by_id[id]
                 del self.response_by_id[id]
                 print("RECEBEU", text)
                 return text
             sleep(0.01)
 
     # aqui vai receber o valor do NAVEGADOR e mandar para a função 'wait_response'
-    def listen_textById(self, data): #sobe
+    def listen_textById(self, data):  # sobe
         print('F>listen_textById')
         self.response_by_id[data['id']] = data['text']
         print(self.response_by_id)
@@ -364,10 +390,10 @@ class Proton():
     # envia self.thread(self.func, arg1, arg2)
     def thread(self, *args):
         args = list(args)
-        func = args[0];
+        func = args[0]
 
         args = tuple(args[1:])
-        if(args):
+        if (args):
             th.start_new_thread(func, args)
         else:
             th.start_new_thread(func, tuple())
@@ -378,27 +404,27 @@ class Proton():
         self.change_window = False
         os.remove(self.path_)
 
-
     # **********************
     # FUNÇÕES FINAIS *******
     # **********************
 
-    # TODO TESTAR DEIXAR A INTERFACE NA THREAD E A FUNCAO NORMAL 
+    # TODO TESTAR DEIXAR A INTERFACE NA THREAD E A FUNCAO NORMAL
     # Inicia o websocketServer, abre o navegador e inica a função externa
+
     def start(self, *args):
         # inicia codigo da interface
         th.start_new_thread(self.inicia, tuple())
 
         # incia o processo princial (externo)
         self.thread(*args)
-        self.wait() # trava
-
+        self.wait()  # trava
 
     # ==> SOCKET
 
     # GET DATA (recebe resposta)
 
     # Recebe dados do formulario
+
     def getFormData(self, id):
         # TODO: colocar na getByID
         # Colocar para ja chamar a função ao "submeter" o formulario
@@ -431,7 +457,7 @@ class Proton():
     # f = new FormData(document.getElementById("form-email"));
     # for (const [key, value] of f) { console.log( `${key}: ${value}\n`); }
 
-    def isCheckedId(self, id): # modo 1
+    def isCheckedId(self, id):  # modo 1
         return self.getById(id, 'isCheckedId')
 
         # checkbox >
@@ -444,19 +470,19 @@ class Proton():
 
     def getById(self, id, tipo):
 
-        data = {'action': 'getById', 'id':id, 'type': tipo}
+        data = {'action': 'getById', 'id': id, 'type': tipo}
         print("JSON", data)
         self.send_signal(data)
 
         # aguarda resposta
         return self.wait_response(id)
-    
+
     # GET RADIO BY NAME
     def getRadioChecked(self, name):
         data = {'action': 'getRadioChecked', 'name': name}
         self.send_signal(data)
         return self.wait_response(name)
-    
+
     # SET DATA
 
     def checkId(self, text, id):
@@ -473,25 +499,27 @@ class Proton():
         self.setById(id, text, 'setValueById')
 
     def setObject(self, id, text, obj):
-        data = {'action': 'setById', 'text': text, 'id': id, 'type': 'setObject', 'obj': obj}
+        data = {'action': 'setById', 'text': text,
+                'id': id, 'type': 'setObject', 'obj': obj}
         self.send_signal(data)
 
     def setById(self, id, text, tipo):
-        data = {'action':'setById', 'text':text,'id': id, 'type': tipo}
+        data = {'action': 'setById', 'text': text, 'id': id, 'type': tipo}
         self.send_signal(data)
 
-    # SET RADIO BY NAME    
+    # SET RADIO BY NAME
     def setRadioChecked(self, name, value):
-        data = {'action':'setRadioChecked', 'name': name, 'value': value}
+        data = {'action': 'setRadioChecked', 'name': name, 'value': value}
         self.send_signal(data)
-
 
     # ==> JANELA
 
     # titulo da janela
+
     def setTitle(self, titulo, find=None):
-        data = {'action':'title', 'title':titulo}
-        if find: data[find] = 1
+        data = {'action': 'title', 'title': titulo}
+        if find:
+            data[find] = 1
         self.send_signal(data)
 
     def resize(self, *size):
@@ -499,7 +527,7 @@ class Proton():
 
     # abre outro HTML (vai desconectar o socket)
     def location(self, url):
-        data = {'action': 'url', 'url':url}
+        data = {'action': 'url', 'url': url}
         self.send_signal(data)
 
     # USANDO innerHTML (NAO APLICA JS)
@@ -513,7 +541,7 @@ class Proton():
             f.close()
 
             # html_ += script
-            self.send_signal({'action':'newPage', 'page': html_})
+            self.send_signal({'action': 'newPage', 'page': html_})
         else:
             print('nao encontrado')
 
@@ -528,13 +556,14 @@ class Proton():
 
             with open(path, 'r') as f:
                 html = f.read()
-            path_ = path+str(randint(1,1000))+'.html'
+            path_ = path+str(randint(1, 1000))+'.html'
             with open(path_, 'w') as g:
                 g.write(html+script)
 
-            self.path_ = path_.replace('\\','/')
-            print(self.path_,'PATH\n')
-            self.send_signal({'action':'cmd', 'cmd': f'location.href = "{self.path_}?url={self.host}:{self.port}";'})
+            self.path_ = path_.replace('\\', '/')
+            print(self.path_, 'PATH\n')
+            # self.send_signal({'action':'cmd', 'cmd': f'location.href = "{self.path_}?url={self.host}:{self.port}";'})
+            self.location(f"{self.path_}?url={self.host}:{self.port}")
 
         else:
             print('nao encontrado')
@@ -564,7 +593,6 @@ class Proton():
           # abre nova pagina
 #         path = f'{os.getcwd()}/src/login_bak.html'
 #         self.proton.newPage(path)
-
 
 
 # import os,_thread;
