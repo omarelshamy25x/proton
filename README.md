@@ -1,14 +1,103 @@
-# proton
-Interface Python utilizando o navegador e HTML
+<p align="center"><img src="docs/assets/logo.png" alt="Proton logo" width="120"></p>
 
+# Proton
 
-DICAS PARA O HTML / JS
+**Build desktop-style Python interfaces with plain HTML.** Proton opens your HTML page in a
+Chromium-based browser window (app mode, no tabs or address bar) and connects it to Python
+through a local WebSocket, so you can read and change the page from your code.
 
-* Deixar tudo inline
-* Definir o tamanho: <html height="400" width="300">
-* Usar type="button" nos formularios
-* Usar ID para identificar os elementos a serem utilizados (Set/Get)
-* Nunca usar href na tag "a"
-* Não usar as palavras reservadas do JS
-* Funções reservadas: send, processa, encerra, getFormData
+🇧🇷 [Leia em português](README.pt-BR.md) · 📚 [API reference](docs/api.md) · 🏗️ [Architecture](docs/architecture.md) · 🤝 [Contributing](CONTRIBUTING.md) · 🗺️ [Roadmap](ROADMAP.md)
 
+> Looking for a lightweight **Electron alternative for Python**, or an alternative to **Eel** / **pywebview**?
+> Proton lets you write a desktop GUI in HTML/CSS/JS and drive it from Python over a local WebSocket.
+
+## Features
+
+- Lightweight: ~30 MB for Python + ~10 MB for the window; no bundled browser engine.
+- Works on **Windows, Linux and macOS** with Chrome, Chromium, Edge, Brave or Vivaldi.
+- Read/write any element by `id`: text, values, checkboxes, radios, forms, any property.
+- Page → Python events (`signal`) and Python → page function calls.
+- Local-only and authenticated: loopback ports, random token, no `eval`.
+- No logo/URL flash on start: the window stays off-screen until the page and title are ready (Windows).
+- Debug mode (`debug=1`): right-click → **Inspect**, F12 and DevTools shortcuts enabled.
+- No temp HTML files: pages are served by a small built-in HTTP server and the bridge script is injected automatically.
+
+## Installation
+
+```bash
+git clone https://github.com/osmarsjunior/proton.git
+cd proton
+pip install -e .
+```
+
+Requirements: Python 3.8+ and one Chromium-based browser installed.
+
+**Linux extras (optional):** `sudo apt install xdotool wmctrl` enables `resize()`, `move()`,
+`maximize()` and `minimize()` on X11. Without them everything else still works.
+
+Use `PROTON_BROWSER=/path/to/browser` to choose a specific browser.
+
+## Quick start
+
+`index.html`
+
+```html
+<html height="300" width="320">
+<body>
+  <form id="form">
+    <input id="user" name="user" placeholder="User">
+    <button type="button" onclick="send(JSON.stringify({action: 'login', user: user.value}))">Login</button>
+  </form>
+  <p id="status"></p>
+</body>
+</html>
+```
+
+`app.py`
+
+```python
+from proton import Proton
+
+app = Proton("index.html", init_size=(320, 300))
+
+def on_login(data):
+    app.set_text_by_id("status", "Welcome, " + data["user"])
+
+app.signal("login", on_login)   # runs when the page sends {"action": "login", ...}
+app.start()                     # blocks until the window is closed
+```
+
+A fuller example lives in [examples/basic](examples/basic) (`python examples/basic/main.py`).
+
+## Debugging
+
+`Proton("index.html", debug=1)` enables verbose logs, keeps the native right-click menu (**Inspect**), unblocks F12 /
+Ctrl shortcuts and prevents the window from closing when the connection drops. Without debug, those are disabled so the app feels native.
+
+## HTML tips
+
+- Put pages and assets in the same folder (or below) as the first HTML file: it is the web root.
+- Use `type="button"` on form buttons and identify elements with `id`.
+- Don't use `<a href>` for navigation; use `new_page()` from Python.
+- Reserved JavaScript names: `send`, `processa`, `encerra`, `getFormData`, `proton`.
+- Fix the window size with `<html width="300" height="400">`.
+
+## Upgrading from v1
+
+The v1 camelCase methods (`setTextById`, `getValueById`, …) still work as aliases. Changes to be aware of:
+`proton.py` became the `proton` package, `janela` is now `window`, `checkId(text, id)` is now
+`check_id(id, checked=True)` (the old call still works), and `start(*args)` is `start(func, *args)`.
+See the [changelog](CHANGELOG.md).
+
+## Roadmap
+
+A self-contained runtime (system WebView / CEF / Node-based shell, Electron-style) is planned — see [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+Contributions of every size are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE) © Osmar Jr and Proton contributors. Free to use, modify and distribute.
