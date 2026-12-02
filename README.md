@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/assets/logo.png" alt="Proton logo" width="120"></p>
 
+<p align="center"><a href="https://pypi.org/project/proton-gui/"><img src="https://img.shields.io/pypi/v/proton-gui" alt="PyPI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a> <a href="https://github.com/osmarsjunior/proton/actions/workflows/ci.yml"><img src="https://github.com/osmarsjunior/proton/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+
 # Proton
 
 **Build desktop-style Python interfaces with plain HTML.** Proton opens your HTML page in a
@@ -25,6 +27,12 @@ through a local WebSocket, so you can read and change the page from your code.
 - No temp HTML files: pages are served by a small built-in HTTP server and the bridge script is injected automatically.
 
 ## Installation
+
+```bash
+pip install proton-gui
+```
+
+Or from source:
 
 ```bash
 git clone https://github.com/osmarsjunior/proton.git
