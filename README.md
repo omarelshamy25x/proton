@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.png" alt="Proton logo" width="120"></p>
+
 # Proton
 
 **Build desktop-style Python interfaces with plain HTML.** Proton opens your HTML page in a
