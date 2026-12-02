@@ -4,7 +4,10 @@
 Chromium-based browser window (app mode, no tabs or address bar) and connects it to Python
 through a local WebSocket, so you can read and change the page from your code.
 
-🇧🇷 [Leia em português](README.pt-BR.md) · 📚 [API reference](docs/api.md) · 🏗️ [Architecture](docs/architecture.md) · 🤝 [Contributing](CONTRIBUTING.md)
+🇧🇷 [Leia em português](README.pt-BR.md) · 📚 [API reference](docs/api.md) · 🏗️ [Architecture](docs/architecture.md) · 🤝 [Contributing](CONTRIBUTING.md) · 🗺️ [Roadmap](ROADMAP.md)
+
+> Looking for a lightweight **Electron alternative for Python**, or an alternative to **Eel** / **pywebview**?
+> Proton lets you write a desktop GUI in HTML/CSS/JS and drive it from Python over a local WebSocket.
 
 ## Features
 
@@ -13,6 +16,8 @@ through a local WebSocket, so you can read and change the page from your code.
 - Read/write any element by `id`: text, values, checkboxes, radios, forms, any property.
 - Page → Python events (`signal`) and Python → page function calls.
 - Local-only and authenticated: loopback ports, random token, no `eval`.
+- No logo/URL flash on start: the window stays off-screen until the page and title are ready (Windows).
+- Debug mode (`debug=1`): right-click → **Inspect**, F12 and DevTools shortcuts enabled.
 - No temp HTML files: pages are served by a small built-in HTTP server and the bridge script is injected automatically.
 
 ## Installation
@@ -62,6 +67,11 @@ app.start()                     # blocks until the window is closed
 
 A fuller example lives in [examples/basic](examples/basic) (`python examples/basic/main.py`).
 
+## Debugging
+
+`Proton("index.html", debug=1)` enables verbose logs, keeps the native right-click menu (**Inspect**), unblocks F12 /
+Ctrl shortcuts and prevents the window from closing when the connection drops. Without debug, those are disabled so the app feels native.
+
 ## HTML tips
 
 - Put pages and assets in the same folder (or below) as the first HTML file: it is the web root.
@@ -76,6 +86,10 @@ The v1 camelCase methods (`setTextById`, `getValueById`, …) still work as alia
 `proton.py` became the `proton` package, `janela` is now `window`, `checkId(text, id)` is now
 `check_id(id, checked=True)` (the old call still works), and `start(*args)` is `start(func, *args)`.
 See the [changelog](CHANGELOG.md).
+
+## Roadmap
+
+A self-contained runtime (system WebView / CEF / Node-based shell, Electron-style) is planned — see [ROADMAP.md](ROADMAP.md).
 
 ## Contributing
 

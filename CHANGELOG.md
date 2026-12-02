@@ -11,6 +11,10 @@
 - Request ids so concurrent `get_*` calls can't mix up answers.
 - English and Portuguese documentation, MIT license, contributing guide, tests and CI.
 
+- `hide_until_ready`: the window opens off-screen and is moved into place once the page and title are loaded; pages also get a placeholder `<title>` and blank favicon when they have none (no browser logo / raw URL flash).
+- `debug=1` keeps the native right-click menu so **Inspect** works.
+- `ROADMAP.md` (English/Portuguese) with the plan for an Electron-style runtime.
+
 ### Changed
 - `proton.py` split into the `proton` package: `app`, `browser`, `window`, `server`, `static/main.js`.
 - `start(*args)` is now `start(func=None, *args, **kwargs)`; the browser is connected before `func` runs.

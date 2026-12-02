@@ -204,7 +204,10 @@
     window.addEventListener('resize', () => window.resizeTo(width, height));
   }
 
-  document.addEventListener('contextmenu', (event) => event.preventDefault());
+  // In debug mode the native right-click menu stays, so "Inspect" is available.
+  document.addEventListener('contextmenu', (event) => {
+    if (!debug) event.preventDefault();
+  });
 
   // Behave like an app: block F1-F12 and Ctrl shortcuts except A, C, F, V (disabled in debug).
   const ALLOWED_CTRL_KEYS = ['a', 'c', 'f', 'v'];

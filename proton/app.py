@@ -15,12 +15,14 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 from . import browser
 from .server import BridgeServer, PageServer
-from .window import Window, find_window, hide_console
+from .window import Window, can_move_windows, find_window, hide_console
 
 log = logging.getLogger("proton")
 
 #: Seconds to wait for the page to connect after the browser starts.
 CONNECT_TIMEOUT = 30.0
+#: Where the window waits, out of sight, until the page is ready (see ``hide_until_ready``).
+OFFSCREEN_POSITION = (-32000, -32000)
 #: Seconds to tolerate a closed socket while the page is navigating.
 PAGE_CHANGE_GRACE = 2.0
 
@@ -44,6 +46,9 @@ class Proton:
         init_position: initial window ``(x, y)``.
         hide_cmd: hide the console window (Windows only).
         timeout: seconds to wait for answers to ``get_*`` calls.
+        hide_until_ready: open the window off-screen and move it into place once
+            the page has loaded, hiding the browser logo/URL flash. ``None``
+            (default) enables it only where it is reliable (Windows).
     """
 
     def __init__(
@@ -54,6 +59,7 @@ class Proton:
         init_position: Tuple[int, int] = (0, 0),
         hide_cmd: bool = True,
         timeout: float = 5.0,
+        hide_until_ready: Optional[bool] = None,
     ):
         self.path = os.path.abspath(path)
         if not os.path.isfile(self.path):
@@ -65,6 +71,7 @@ class Proton:
         self.init_position = init_position
         self.hide_cmd = hide_cmd
         self.timeout = timeout
+        self.hide_until_ready = can_move_windows() if hide_until_ready is None else hide_until_ready
 
         #: Native window controller (resize, maximize, close...). Set after start.
         self.window: Optional[Window] = None
@@ -192,8 +199,9 @@ class Proton:
         try:
             self._start_servers()
             self._user_data_dir = tempfile.mkdtemp(prefix="proton_")
+            start_position = OFFSCREEN_POSITION if self.hide_until_ready else self.init_position
             self._process = browser.launch(
-                self._page_url(self.path), self.init_size, self.init_position, self._user_data_dir
+                self._page_url(self.path), self.init_size, start_position, self._user_data_dir
             )
             if not self._connected.wait(CONNECT_TIMEOUT):
                 raise TimeoutError("the browser did not connect to Proton in time")
@@ -209,7 +217,19 @@ class Proton:
         self._send({"action": "title", "title": title, "find": True})
         self.window = find_window(title, self._process)
         self._send({"action": "title", "restore": True})
+        if self.hide_until_ready:
+            self._wait_title_restored(title)
+            self.window.move(*self.init_position)
         self.window.activate()
+
+    def _wait_title_restored(self, temporary_title: str, timeout: float = 2.0) -> None:
+        """Wait until the temporary title is gone so it is never seen by the user."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            current = self.window.title
+            if current is None or temporary_title not in current:
+                return
+            time.sleep(0.01)
 
     def _watch(self) -> None:
         """Close everything when the user closes the window."""

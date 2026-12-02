@@ -10,6 +10,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable, Dict, List, Optional
@@ -23,14 +24,32 @@ SCRIPT_URL = "/__proton__/main.js"
 _SCRIPT_TAG = '<script src="%s"></script>' % SCRIPT_URL
 
 
+_ICON_RE = re.compile(r"<link[^>]+rel=[\"']?(?:shortcut )?icon", re.IGNORECASE)
+_TITLE_RE = re.compile(r"<title[\s>]", re.IGNORECASE)
+_BLANK_ICON = '<link rel="icon" href="data:,">'
+
+
 def inject_script(html: str) -> str:
-    """Insert the Proton script tag into ``html`` (before ``</head>``, else ``</body>``, else at the end)."""
+    """Prepare ``html`` for Proton.
+
+    Inserts the bridge script and, when the page has none, a placeholder ``<title>``
+    and a blank favicon, so the browser's own logo or the raw URL never show up
+    while the page loads. The script goes before ``</head>``, else ``</body>``,
+    else at the end.
+    """
+    extra = ""
+    if not _TITLE_RE.search(html):
+        extra += "<title>Proton</title>"
+    if not _ICON_RE.search(html):
+        extra += _BLANK_ICON
+    extra += _SCRIPT_TAG
+
     lowered = html.lower()
     for marker in ("</head>", "</body>"):
         index = lowered.rfind(marker)
         if index != -1:
-            return html[:index] + _SCRIPT_TAG + html[index:]
-    return html + _SCRIPT_TAG
+            return html[:index] + extra + html[index:]
+    return html + extra
 
 
 class _PageHandler(SimpleHTTPRequestHandler):

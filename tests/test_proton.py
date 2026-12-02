@@ -173,3 +173,17 @@ def test_wrong_token_rejected(app):
 
 def test_request_timeout_returns_none(app):
     assert app.get_text_by_id("nobody") is None
+
+
+def test_inject_adds_placeholder_title_and_blank_icon():
+    result = inject_script("<html><head></head><body></body></html>")
+    assert "<title>Proton</title>" in result
+    assert 'rel="icon" href="data:,"' in result
+
+
+def test_inject_keeps_existing_title_and_icon():
+    html = '<html><head><title>X</title><link rel="icon" href="a.ico"></head></html>'
+    result = inject_script(html)
+    assert "<title>Proton</title>" not in result
+    assert "data:," not in result
+    assert SCRIPT_URL in result

@@ -4,7 +4,10 @@
 janela de navegador baseado em Chromium (modo app, sem abas nem barra de endereço) e a conecta ao
 Python por um WebSocket local, para que seu código leia e altere a página.
 
-🇺🇸 [Read in English](README.md) · 📚 [Referência da API](docs/api.pt-BR.md) · 🏗️ [Arquitetura](docs/architecture.pt-BR.md) · 🤝 [Contribuindo](CONTRIBUTING.pt-BR.md)
+🇺🇸 [Read in English](README.md) · 📚 [Referência da API](docs/api.pt-BR.md) · 🏗️ [Arquitetura](docs/architecture.pt-BR.md) · 🤝 [Contribuindo](CONTRIBUTING.pt-BR.md) · 🗺️ [Roadmap](ROADMAP.pt-BR.md)
+
+> Procurando uma **alternativa leve ao Electron para Python**, ou uma alternativa ao **Eel** / **pywebview**?
+> O Proton permite criar uma GUI desktop em HTML/CSS/JS e controlá-la pelo Python via WebSocket local.
 
 ## Recursos
 
@@ -13,6 +16,8 @@ Python por um WebSocket local, para que seu código leia e altere a página.
 - Lê/escreve qualquer elemento pelo `id`: texto, valores, checkbox, radio, formulários, qualquer propriedade.
 - Eventos página → Python (`signal`) e chamadas Python → funções da página.
 - Apenas local e autenticado: portas em loopback, token aleatório, sem `eval`.
+- Sem piscar logo/URL do navegador ao abrir: a janela fica fora da tela até a página e o título estarem prontos (Windows).
+- Modo debug (`debug=1`): botão direito → **Inspecionar**, F12 e atalhos do DevTools liberados.
 - Sem arquivos HTML temporários: as páginas são servidas por um pequeno servidor HTTP interno e o script de comunicação é injetado automaticamente.
 
 ## Instalação
@@ -62,6 +67,11 @@ app.start()                     # bloqueia até a janela fechar
 
 Um exemplo completo está em [examples/basic](examples/basic) (`python examples/basic/main.py`).
 
+## Depuração
+
+`Proton("index.html", debug=1)` ativa logs detalhados, mantém o menu nativo do botão direito (**Inspecionar**), libera F12 e
+atalhos Ctrl e impede que a janela feche se a conexão cair. Sem debug, tudo isso fica desativado para o app parecer nativo.
+
 ## Dicas para o HTML
 
 - Deixe páginas e arquivos na mesma pasta (ou abaixo) do primeiro HTML: ela é a raiz web.
@@ -76,6 +86,10 @@ Os métodos camelCase da v1 (`setTextById`, `getValueById`, …) continuam funci
 Mudanças: `proton.py` virou o pacote `proton`, `janela` agora é `window`, `checkId(text, id)` virou
 `check_id(id, checked=True)` (a chamada antiga continua funcionando) e `start(*args)` virou
 `start(func, *args)`. Veja o [changelog](CHANGELOG.md).
+
+## Roadmap
+
+Um runtime próprio (WebView do sistema / CEF / shell em Node, estilo Electron) está planejado — veja [ROADMAP.pt-BR.md](ROADMAP.pt-BR.md).
 
 ## Contribuindo
 

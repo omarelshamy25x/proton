@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.8"
 authors = [{ name = "Osmar Jr" }]
-keywords = ["gui", "html", "chromium", "websocket", "desktop"]
+keywords = ["gui", "python-gui", "html", "chromium", "websocket", "desktop", "desktop-app", "electron-alternative", "eel-alternative", "pywebview-alternative", "cross-platform", "webview", "ui"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: MIT License",

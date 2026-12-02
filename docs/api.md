@@ -6,7 +6,7 @@
 from proton import Proton
 ```
 
-## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0)`
+## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0, hide_until_ready=None)`
 
 | Argument | Meaning |
 |---|---|
@@ -14,6 +14,7 @@ from proton import Proton
 | `debug` | `1` turns on verbose logging and browser-console logs. |
 | `init_size` / `init_position` | Initial window size / position in pixels. |
 | `hide_cmd` | Hide the console window (Windows only). |
+| `hide_until_ready` | Open off-screen and show the window only when the page/title are ready (no logo/URL flash). Default: on for Windows. |
 | `timeout` | Seconds to wait for an answer to a `get_*` call (returns `None` on timeout). |
 
 ## Lifecycle

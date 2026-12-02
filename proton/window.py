@@ -26,12 +26,32 @@ def hide_console() -> None:
         ctypes.WinDLL("user32").ShowWindow(hwnd, 0)
 
 
+def can_move_windows() -> bool:
+    """``True`` when a backend that can reliably *move* the browser window is available.
+
+    Only Windows (with ``pygetwindow``) is considered reliable: on Linux, Wayland
+    sessions cannot be controlled by ``xdotool``.
+    """
+    if sys.platform != "win32":
+        return False
+    try:
+        import pygetwindow  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 class Window:
     """Interface shared by all window backends."""
 
     @property
     def visible(self) -> bool:
         return True
+
+    @property
+    def title(self) -> Optional[str]:
+        """Current window title, or ``None`` when the backend can't tell."""
+        return None
 
     def close(self) -> None:
         pass
@@ -75,6 +95,13 @@ class WindowsWindow(Window):
 
     def __init__(self, native):
         self.native = native
+
+    @property
+    def title(self) -> Optional[str]:
+        try:
+            return self.native.title
+        except Exception:
+            return None
 
     @property
     def visible(self) -> bool:

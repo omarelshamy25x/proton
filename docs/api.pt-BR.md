@@ -6,7 +6,7 @@
 from proton import Proton
 ```
 
-## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0)`
+## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0, hide_until_ready=None)`
 
 | Argumento | Significado |
 |---|---|
@@ -14,6 +14,7 @@ from proton import Proton
 | `debug` | `1` ativa logs detalhados e logs no console do navegador. |
 | `init_size` / `init_position` | Tamanho / posição inicial da janela em pixels. |
 | `hide_cmd` | Oculta a janela do console (somente Windows). |
+| `hide_until_ready` | Abre fora da tela e mostra a janela só com página/título prontos (sem piscar logo/URL). Padrão: ligado no Windows. |
 | `timeout` | Segundos de espera pela resposta de um `get_*` (retorna `None` ao expirar). |
 
 ## Ciclo de vida
