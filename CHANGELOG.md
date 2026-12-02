@@ -23,3 +23,6 @@
 ### Removed
 - `eval` from `main.js` (`setObject`/`getObject` now use safe property paths) and the raw `cmd` action.
 - Windows-only `abrir.bat`, the author-specific "Example" browser path and the `thread()` helper.
+
+### Notes
+- `main.js` follows the latest in-house version: F1-F12 and most Ctrl shortcuts are blocked (not in debug mode), `encerra()` is a no-op in debug mode, and `function` passes `args` as a single argument.

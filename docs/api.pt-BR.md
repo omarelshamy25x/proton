@@ -49,7 +49,7 @@ Todos retornam `None` se o elemento não existir ou a página não responder den
 | `check_id(id, checked=True)` | marca/desmarca um checkbox |
 | `set_radio_checked(name, value)` | seleciona um radio pelo nome do grupo e valor |
 | `set_object(id, value, "style.color")` | define qualquer caminho de propriedade |
-| `run_function("funcaoJs", [arg1, ...])` | chama `window.funcaoJs(...args)` na página |
+| `run_function("funcaoJs", [arg1, ...])` | chama `window.funcaoJs(args)` na página (`args` é passado como um único valor: use lista ou dict) |
 
 ## Janela e navegação
 

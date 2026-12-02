@@ -49,7 +49,7 @@ All return `None` if the element doesn't exist or the page doesn't answer within
 | `check_id(id, checked=True)` | checks/unchecks a checkbox |
 | `set_radio_checked(name, value)` | selects a radio by group name and value |
 | `set_object(id, value, "style.color")` | sets any property path |
-| `run_function("jsFunction", [arg1, ...])` | calls `window.jsFunction(...args)` in the page |
+| `run_function("jsFunction", [arg1, ...])` | calls `window.jsFunction(args)` in the page (`args` is passed as a single value: use a list or dict) |
 
 ## Window and navigation
 

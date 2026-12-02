@@ -69,6 +69,7 @@
   }
 
   function encerra() {
+    if (debug) return; // keep the window open so DevTools can be inspected
     log('closing...');
     document.title = '...';
     window.close();
@@ -139,11 +140,12 @@
       reply(data.rid, value);
     },
 
-    // Calls a function defined in the page: window[name](...args)
+    // Calls a function defined in the page: window[name](args)
     function(data) {
       const fn = window[data.function];
       if (typeof fn === 'function') {
-        fn.apply(window, data.args || []);
+        if ('args' in data) fn(data.args);
+        else fn();
       } else {
         log('function not found', data.function);
       }
@@ -203,6 +205,17 @@
   }
 
   document.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  // Behave like an app: block F1-F12 and Ctrl shortcuts except A, C, F, V (disabled in debug).
+  const ALLOWED_CTRL_KEYS = ['a', 'c', 'f', 'v'];
+  document.addEventListener('keydown', (event) => {
+    if (debug) return;
+    if (/^F([1-9]|1[0-2])$/.test(event.key)) {
+      event.preventDefault();
+    } else if (event.ctrlKey && !ALLOWED_CTRL_KEYS.includes(event.key.toLowerCase())) {
+      event.preventDefault();
+    }
+  });
 
   window.send = send;
   window.getFormData = getFormData;

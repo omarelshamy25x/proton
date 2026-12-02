@@ -343,7 +343,7 @@ class Proton:
         self.send_signal({"action": "setRadioChecked", "name": name, "value": value})
 
     def run_function(self, function: str, args: Optional[list] = None) -> None:
-        """Call ``function(*args)`` defined in the page's JavaScript."""
+        """Call ``function(args)`` defined in the page's JavaScript (``args`` is one value, e.g. a list)."""
         data: Dict[str, Any] = {"action": "function", "function": function}
         if args:
             data["args"] = args
