@@ -1,0 +1,87 @@
+# Proton
+
+**Crie interfaces Python estilo desktop usando apenas HTML.** O Proton abre sua página HTML em uma
+janela de navegador baseado em Chromium (modo app, sem abas nem barra de endereço) e a conecta ao
+Python por um WebSocket local, para que seu código leia e altere a página.
+
+🇺🇸 [Read in English](README.md) · 📚 [Referência da API](docs/api.pt-BR.md) · 🏗️ [Arquitetura](docs/architecture.pt-BR.md) · 🤝 [Contribuindo](CONTRIBUTING.pt-BR.md)
+
+## Recursos
+
+- Leve: ~30 MB do Python + ~10 MB da janela; não embute motor de navegador.
+- Funciona no **Windows, Linux e macOS** com Chrome, Chromium, Edge, Brave ou Vivaldi.
+- Lê/escreve qualquer elemento pelo `id`: texto, valores, checkbox, radio, formulários, qualquer propriedade.
+- Eventos página → Python (`signal`) e chamadas Python → funções da página.
+- Apenas local e autenticado: portas em loopback, token aleatório, sem `eval`.
+- Sem arquivos HTML temporários: as páginas são servidas por um pequeno servidor HTTP interno e o script de comunicação é injetado automaticamente.
+
+## Instalação
+
+```bash
+git clone https://github.com/osmarsjunior/proton.git
+cd proton
+pip install -e .
+```
+
+Requisitos: Python 3.8+ e um navegador baseado em Chromium instalado.
+
+**Extras no Linux (opcional):** `sudo apt install xdotool wmctrl` habilita `resize()`, `move()`,
+`maximize()` e `minimize()` no X11. Sem eles todo o resto continua funcionando.
+
+Use `PROTON_BROWSER=/caminho/do/navegador` para escolher um navegador específico.
+
+## Início rápido
+
+`index.html`
+
+```html
+<html height="300" width="320">
+<body>
+  <form id="form">
+    <input id="user" name="user" placeholder="Usuário">
+    <button type="button" onclick="send(JSON.stringify({action: 'login', user: user.value}))">Entrar</button>
+  </form>
+  <p id="status"></p>
+</body>
+</html>
+```
+
+`app.py`
+
+```python
+from proton import Proton
+
+app = Proton("index.html", init_size=(320, 300))
+
+def on_login(data):
+    app.set_text_by_id("status", "Bem-vindo, " + data["user"])
+
+app.signal("login", on_login)   # roda quando a página envia {"action": "login", ...}
+app.start()                     # bloqueia até a janela fechar
+```
+
+Um exemplo completo está em [examples/basic](examples/basic) (`python examples/basic/main.py`).
+
+## Dicas para o HTML
+
+- Deixe páginas e arquivos na mesma pasta (ou abaixo) do primeiro HTML: ela é a raiz web.
+- Use `type="button"` nos botões de formulário e identifique elementos com `id`.
+- Não use `<a href>` para navegar; use `new_page()` no Python.
+- Nomes JavaScript reservados: `send`, `processa`, `encerra`, `getFormData`, `proton`.
+- Fixe o tamanho da janela com `<html width="300" height="400">`.
+
+## Migrando da v1
+
+Os métodos camelCase da v1 (`setTextById`, `getValueById`, …) continuam funcionando como aliases.
+Mudanças: `proton.py` virou o pacote `proton`, `janela` agora é `window`, `checkId(text, id)` virou
+`check_id(id, checked=True)` (a chamada antiga continua funcionando) e `start(*args)` virou
+`start(func, *args)`. Veja o [changelog](CHANGELOG.md).
+
+## Contribuindo
+
+Contribuições de qualquer tamanho são bem-vindas — veja [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md).
+Siga o [Código de Conduta](CODE_OF_CONDUCT.md).
+
+## Licença
+
+[MIT](LICENSE) © Osmar Jr e colaboradores do Proton. Livre para usar, modificar e distribuir.

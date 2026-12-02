@@ -1,0 +1,73 @@
+# API reference
+
+🇧🇷 [Português](api.pt-BR.md)
+
+```python
+from proton import Proton
+```
+
+## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0)`
+
+| Argument | Meaning |
+|---|---|
+| `path` | First HTML file. Its folder is the web root. |
+| `debug` | `1` turns on verbose logging and browser-console logs. |
+| `init_size` / `init_position` | Initial window size / position in pixels. |
+| `hide_cmd` | Hide the console window (Windows only). |
+| `timeout` | Seconds to wait for an answer to a `get_*` call (returns `None` on timeout). |
+
+## Lifecycle
+
+| Method | Description |
+|---|---|
+| `start(func=None, *args, **kwargs)` | Opens the window, runs `func` in a thread, blocks until the window closes. |
+| `wait()` | Blocks until the window closes (Ctrl+C closes it). |
+| `close()` | Closes the window and cleans up. Safe to call repeatedly. |
+| `active` | `True` while the window is open. |
+| `signal(action, function)` | Runs `function(data)` in a thread when the page sends `{"action": action, ...}`. |
+| `send_signal(data)` | Sends a raw JSON command to the page. |
+
+## Reading the page
+
+| Method | Returns |
+|---|---|
+| `get_value_by_id(id)` | `element.value` |
+| `get_text_by_id(id)` | `element.innerHTML` |
+| `get_form_data(id)` | `dict` with the form fields |
+| `is_checked_id(id)` | checkbox `checked` (bool) |
+| `get_radio_checked(name)` | value of the checked radio in the group |
+| `get_object(id, "style.color")` | any property path of the element |
+
+All return `None` if the element doesn't exist or the page doesn't answer within `timeout`.
+
+## Writing to the page
+
+| Method | Description |
+|---|---|
+| `set_text_by_id(id, text)` | sets `innerHTML` |
+| `set_value_by_id(id, value)` | sets `value` |
+| `check_id(id, checked=True)` | checks/unchecks a checkbox |
+| `set_radio_checked(name, value)` | selects a radio by group name and value |
+| `set_object(id, value, "style.color")` | sets any property path |
+| `run_function("jsFunction", [arg1, ...])` | calls `window.jsFunction(...args)` in the page |
+
+## Window and navigation
+
+| Method | Description |
+|---|---|
+| `set_title(title)` | window title |
+| `resize(w, h)` | needs `pygetwindow` (Windows) or `xdotool` (Linux) |
+| `window` | native window controller: `resize`, `move`, `maximize`, `minimize`, `activate`, `close`, `visible` |
+| `new_page(path)` | navigates to another HTML file **inside the web root** |
+| `new_page_static(path)` | replaces the body with the file's HTML (scripts do not run) |
+| `location(url)` | raw navigation; the target must load Proton's script or the window closes |
+
+## From the page (JavaScript)
+
+```js
+send(JSON.stringify({ action: "login", user: "bob" }));  // → app.signal("login", ...)
+proton.send({ action: "login" });                         // same, accepts objects
+getFormData(document.getElementById("form"));             // form → object
+```
+
+Legacy v1 camelCase names (`setTextById`, …) remain available as aliases.
