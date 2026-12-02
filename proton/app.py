@@ -39,8 +39,10 @@ class Proton:
     """A Chromium window controlled from Python.
 
     Args:
-        path: HTML file shown first. Its folder becomes the web root, so images,
-            CSS and other pages next to it work with relative URLs.
+        path: HTML file shown first.
+        root: web root folder; everything under it can be loaded by your pages.
+            Defaults to the folder of ``path``. Set it to a parent folder when
+            pages reference sibling folders (``../src/app.js``).
         debug: ``1`` enables verbose logging (Python and browser console).
         init_size: initial window ``(width, height)``.
         init_position: initial window ``(x, y)``.
@@ -60,11 +62,16 @@ class Proton:
         hide_cmd: bool = True,
         timeout: float = 5.0,
         hide_until_ready: Optional[bool] = None,
+        root: Optional[str] = None,
     ):
         self.path = os.path.abspath(path)
         if not os.path.isfile(self.path):
             raise FileNotFoundError("HTML file not found: %s" % path)
-        self.root = os.path.dirname(self.path)
+        self.root = os.path.abspath(root) if root else os.path.dirname(self.path)
+        if not os.path.isdir(self.root):
+            raise NotADirectoryError("root is not a folder: %s" % root)
+        if self._relative_to_root(self.path) is None:
+            raise ValueError("%s is outside the web root (%s)" % (path, self.root))
 
         self.debug = debug
         self.init_size = init_size
@@ -402,17 +409,22 @@ class Proton:
         with open(path, "r", encoding="utf-8", errors="replace") as handle:
             self.send_signal({"action": "newPage", "page": handle.read()})
 
+    def _relative_to_root(self, absolute: str) -> Optional[str]:
+        """Path of ``absolute`` relative to the web root, or ``None`` if it is outside."""
+        try:
+            relative = os.path.relpath(absolute, self.root)
+        except ValueError:  # different drive on Windows
+            return None
+        return None if relative.startswith("..") else relative
+
     def _page_url(self, path: str) -> str:
         if self._page_server is None:
             raise RuntimeError("Proton is not started")
         absolute = os.path.abspath(path)
         if not os.path.isfile(absolute):
             raise FileNotFoundError("HTML file not found: %s" % path)
-        try:
-            relative = os.path.relpath(absolute, self.root)
-        except ValueError:  # different drive on Windows
-            relative = ".."
-        if relative.startswith(".."):
+        relative = self._relative_to_root(absolute)
+        if relative is None:
             raise ValueError("%s is outside the web root (%s)" % (path, self.root))
         query = urllib.parse.urlencode(
             {

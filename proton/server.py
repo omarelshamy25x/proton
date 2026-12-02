@@ -27,6 +27,11 @@ _SCRIPT_TAG = '<script src="%s"></script>' % SCRIPT_URL
 _ICON_RE = re.compile(r"<link[^>]+rel=[\"']?(?:shortcut )?icon", re.IGNORECASE)
 _TITLE_RE = re.compile(r"<title[\s>]", re.IGNORECASE)
 _BLANK_ICON = '<link rel="icon" href="data:,">'
+# A comment (kept untouched) or a <script src=".../main.js"> tag from older Proton pages.
+_LEGACY_SCRIPT_RE = re.compile(
+    r"""(<!--.*?-->)|<script[^>]+src=["'](?:[^"']*[/\\])?main\.js(?:\?[^"']*)?["'][^>]*>\s*</script>""",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def inject_script(html: str) -> str:
@@ -37,12 +42,30 @@ def inject_script(html: str) -> str:
     while the page loads. The script goes before ``</head>``, else ``</body>``,
     else at the end.
     """
+    # Pages written for Proton 1.x include their own copy of main.js: swap it for ours
+    # (an old copy would connect without the token and be rejected).
+    replaced = []
+
+    def swap(match):
+        if match.group(1):  # HTML comment: leave as is
+            return match.group(0)
+        replaced.append(True)
+        return _SCRIPT_TAG if len(replaced) == 1 else ""
+
+    html = _LEGACY_SCRIPT_RE.sub(swap, html)
+    if replaced:
+        script = ""
+    else:
+        script = _SCRIPT_TAG
+
     extra = ""
     if not _TITLE_RE.search(html):
         extra += "<title>Proton</title>"
     if not _ICON_RE.search(html):
         extra += _BLANK_ICON
-    extra += _SCRIPT_TAG
+    extra += script
+    if not extra:
+        return html
 
     lowered = html.lower()
     for marker in ("</head>", "</body>"):

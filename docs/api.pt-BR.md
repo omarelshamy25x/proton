@@ -6,11 +6,12 @@
 from proton import Proton
 ```
 
-## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0, hide_until_ready=None)`
+## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0, hide_until_ready=None, root=None)`
 
 | Argumento | Significado |
 |---|---|
-| `path` | Primeiro arquivo HTML. A pasta dele é a raiz web. |
+| `path` | Primeiro arquivo HTML. |
+| `root` | Pasta raiz web. Padrão: a pasta de `path`; use uma pasta acima quando as páginas usarem `../` para alcançar pastas irmãs (`css/`, `src/`). Os destinos de `new_page()` devem estar dentro dela. |
 | `debug` | `1` ativa logs detalhados e logs no console do navegador. |
 | `init_size` / `init_position` | Tamanho / posição inicial da janela em pixels. |
 | `hide_cmd` | Oculta a janela do console (somente Windows). |

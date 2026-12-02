@@ -6,11 +6,12 @@
 from proton import Proton
 ```
 
-## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0, hide_until_ready=None)`
+## `Proton(path, debug=0, init_size=(400, 560), init_position=(0, 0), hide_cmd=True, timeout=5.0, hide_until_ready=None, root=None)`
 
 | Argument | Meaning |
 |---|---|
-| `path` | First HTML file. Its folder is the web root. |
+| `path` | First HTML file. |
+| `root` | Web root folder. Defaults to the folder of `path`; set it to a parent folder when pages use `../` to reach sibling folders (`css/`, `src/`). `new_page()` targets must be inside it. |
 | `debug` | `1` turns on verbose logging and browser-console logs. |
 | `init_size` / `init_position` | Initial window size / position in pixels. |
 | `hide_cmd` | Hide the console window (Windows only). |

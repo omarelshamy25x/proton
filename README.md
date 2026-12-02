@@ -86,7 +86,8 @@ Ctrl shortcuts and prevents the window from closing when the connection drops. W
 
 ## HTML tips
 
-- Put pages and assets in the same folder (or below) as the first HTML file: it is the web root.
+- Pages and assets must live under the web root: by default the folder of the first HTML file. If pages use `../` to reach sibling folders, pass `root=` (e.g. `Proton("ui/pages/main.html", root="ui")`).
+- Pages from Proton 1.x that include their own `main.js` work unchanged: it is replaced by the current one automatically.
 - Use `type="button"` on form buttons and identify elements with `id`.
 - Don't use `<a href>` for navigation; use `new_page()` from Python.
 - Reserved JavaScript names: `send`, `processa`, `encerra`, `getFormData`, `proton`.

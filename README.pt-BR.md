@@ -86,7 +86,8 @@ atalhos Ctrl e impede que a janela feche se a conexão cair. Sem debug, tudo iss
 
 ## Dicas para o HTML
 
-- Deixe páginas e arquivos na mesma pasta (ou abaixo) do primeiro HTML: ela é a raiz web.
+- Páginas e arquivos devem ficar dentro da raiz web: por padrão, a pasta do primeiro HTML. Se as páginas usam `../` para pastas irmãs, passe `root=` (ex.: `Proton("ui/pages/main.html", root="ui")`).
+- Páginas da v1 que incluem o próprio `main.js` funcionam sem mudanças: ele é trocado automaticamente pelo atual.
 - Use `type="button"` nos botões de formulário e identifique elementos com `id`.
 - Não use `<a href>` para navegar; use `new_page()` no Python.
 - Nomes JavaScript reservados: `send`, `processa`, `encerra`, `getFormData`, `proton`.

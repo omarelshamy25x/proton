@@ -187,3 +187,40 @@ def test_inject_keeps_existing_title_and_icon():
     assert "<title>Proton</title>" not in result
     assert "data:," not in result
     assert SCRIPT_URL in result
+
+
+def test_inject_replaces_legacy_main_js_instead_of_duplicating():
+    html = (
+        '<html><head><!-- <script src="old/main.js"></script> --></head><body>'
+        '<script src="../src/components/main.js"></script></body></html>'
+    )
+    result = inject_script(html)
+    assert result.count(SCRIPT_URL) == 1
+    assert "../src/components/main.js" not in result
+    assert "<!-- <script src=\"old/main.js\"></script> -->" in result  # comment untouched
+
+
+def test_root_allows_sibling_folders(tmp_path):
+    (tmp_path / "pages").mkdir()
+    (tmp_path / "src").mkdir()
+    (tmp_path / "pages" / "main.html").write_text(
+        '<html><head><script src="../src/app.js"></script></head></html>', encoding="utf-8"
+    )
+    (tmp_path / "src" / "app.js").write_text("var x=1;", encoding="utf-8")
+    proton = Proton(str(tmp_path / "pages" / "main.html"), root=str(tmp_path), hide_cmd=False)
+    proton._start_servers()
+    try:
+        base = "http://127.0.0.1:%d" % proton._page_server.port
+        assert urllib.request.urlopen(base + "/src/app.js").read() == b"var x=1;"
+        assert "/pages/main.html" in proton._page_url(str(tmp_path / "pages" / "main.html"))
+    finally:
+        proton._bridge.stop()
+        proton._page_server.stop()
+
+
+def test_page_outside_root_rejected(tmp_path):
+    (tmp_path / "a").mkdir()
+    page = tmp_path / "x.html"
+    page.write_text("<html></html>")
+    with pytest.raises(ValueError):
+        Proton(str(page), root=str(tmp_path / "a"), hide_cmd=False)
