@@ -11,7 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # ubuntu-latest no longer ships Python 3.8, so pin a release that does
+        os: [ubuntu-24.04, windows-latest]
         python: ["3.8", "3.12"]
     steps:
       - uses: actions/checkout@v4
