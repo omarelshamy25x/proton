@@ -11,6 +11,8 @@ through a local WebSocket, so you can read and change the page from your code.
 > Looking for a lightweight **Electron alternative for Python**, or an alternative to **Eel** / **pywebview**?
 > Proton lets you write a desktop GUI in HTML/CSS/JS and drive it from Python over a local WebSocket.
 
+<p align="center"><img src="docs/assets/demo.gif" alt="Proton demo: Python code filling in a login form" width="375"></p>
+
 ## Features
 
 - Lightweight: ~30 MB for Python + ~10 MB for the window; no bundled browser engine.

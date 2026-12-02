@@ -34,6 +34,10 @@ Read [docs/architecture.md](docs/architecture.md) first to see where things live
 - Anything the page can trigger must stay safe (no `eval`, no unauthenticated access).
 - Add new public methods in `snake_case`.
 
+## Releasing (maintainers)
+
+See [docs/RELEASING.md](docs/RELEASING.md).
+
 ## Licensing
 
 By contributing you agree your work is released under the [MIT License](LICENSE).
