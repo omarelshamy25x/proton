@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `root=` option: serve a parent folder so pages can load sibling folders with `../`.
+
+### Fixed
+- Pages that already include a `main.js` (Proton 1.x) no longer get a second copy injected; the old tag is replaced by the current script.
+
 ## 2.0.0
 
 ### Added
