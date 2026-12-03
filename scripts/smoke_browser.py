@@ -9,6 +9,7 @@ Set PROTON_BROWSER if the browser binary has another name. Exits 0 on success, 1
 """
 
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -35,6 +36,19 @@ def run(proton):
         proton.close()
 
 
+def on_timeout(proton):
+    # os._exit() skips close(), so stop the browser here instead of leaving it running.
+    print("FAIL: timed out", file=sys.stderr)
+    process = proton._process
+    if process is not None and process.poll() is None:
+        process.kill()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+    os._exit(1)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         page = os.path.join(tmp, "smoke.html")
@@ -43,7 +57,7 @@ def main():
 
         proton = Proton(page, init_size=(400, 300), hide_cmd=False)
         # Fail instead of hanging forever if the browser never connects or never closes.
-        watchdog = threading.Timer(TIMEOUT, lambda: (print("FAIL: timed out", file=sys.stderr), os._exit(1)))
+        watchdog = threading.Timer(TIMEOUT, on_timeout, args=(proton,))
         watchdog.daemon = True
         watchdog.start()
         try:
@@ -54,8 +68,15 @@ def main():
     if "error" in results:
         print("FAIL:", results["error"], file=sys.stderr)
         return 1
+    # The browser process must be gone once start() has returned.
+    process = proton._process
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        print(f"FAIL: browser process {process.pid} is still running after close()", file=sys.stderr)
+        return 1
     # Cleanup check: close() must have removed the temporary browser profile.
-    profile = getattr(proton, "_user_data_dir", None)
+    profile = proton._user_data_dir
     if profile and os.path.exists(profile):
         print(f"FAIL: temporary browser profile was not removed: {profile}", file=sys.stderr)
         return 1
