@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/assets/logo.png" alt="Proton logo" width="120"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/osmarsjunior/proton/main/docs/assets/logo.png" alt="Proton logo" width="120"></p>
 
-<p align="center"><a href="https://pypi.org/project/proton-gui/"><img src="https://img.shields.io/pypi/v/proton-gui" alt="PyPI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a> <a href="https://github.com/osmarsjunior/proton/actions/workflows/ci.yml"><img src="https://github.com/osmarsjunior/proton/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+<p align="center"><a href="https://pypi.org/project/proton-gui/"><img src="https://img.shields.io/pypi/v/proton-gui" alt="PyPI"></a> <a href="https://github.com/osmarsjunior/proton/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a> <a href="https://github.com/osmarsjunior/proton/actions/workflows/ci.yml"><img src="https://github.com/osmarsjunior/proton/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 
 # Proton
 
@@ -8,12 +8,12 @@
 Chromium-based browser window (app mode, no tabs or address bar) and connects it to Python
 through a local WebSocket, so you can read and change the page from your code.
 
-🇧🇷 [Leia em português](README.pt-BR.md) · 📚 [API reference](docs/api.md) · 🏗️ [Architecture](docs/architecture.md) · 🤝 [Contributing](CONTRIBUTING.md) · 🗺️ [Roadmap](ROADMAP.md)
+🇧🇷 [Leia em português](https://github.com/osmarsjunior/proton/blob/main/README.pt-BR.md) · 📚 [API reference](https://github.com/osmarsjunior/proton/blob/main/docs/api.md) · 🏗️ [Architecture](https://github.com/osmarsjunior/proton/blob/main/docs/architecture.md) · 🤝 [Contributing](https://github.com/osmarsjunior/proton/blob/main/CONTRIBUTING.md) · 🗺️ [Roadmap](https://github.com/osmarsjunior/proton/blob/main/ROADMAP.md)
 
 > Looking for a lightweight **Electron alternative for Python**, or an alternative to **Eel** / **pywebview**?
 > Proton lets you write a desktop GUI in HTML/CSS/JS and drive it from Python over a local WebSocket.
 
-<p align="center"><img src="docs/assets/demo.gif" alt="Proton demo: Python code filling in a login form" width="375"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/osmarsjunior/proton/main/docs/assets/demo.gif" alt="Proton demo: Python code filling in a login form" width="375"></p>
 
 ## Features
 
@@ -77,7 +77,7 @@ app.signal("login", on_login)   # runs when the page sends {"action": "login", .
 app.start()                     # blocks until the window is closed
 ```
 
-A fuller example lives in [examples/basic](examples/basic) (`python examples/basic/main.py`).
+A fuller example lives in [examples/basic](https://github.com/osmarsjunior/proton/tree/main/examples/basic) (`python examples/basic/main.py`).
 
 ## Debugging
 
@@ -98,17 +98,17 @@ Ctrl shortcuts and prevents the window from closing when the connection drops. W
 The v1 camelCase methods (`setTextById`, `getValueById`, …) still work as aliases. Changes to be aware of:
 `proton.py` became the `proton` package, `janela` is now `window`, `checkId(text, id)` is now
 `check_id(id, checked=True)` (the old call still works), and `start(*args)` is `start(func, *args)`.
-See the [changelog](CHANGELOG.md).
+See the [changelog](https://github.com/osmarsjunior/proton/blob/main/CHANGELOG.md).
 
 ## Roadmap
 
-A self-contained runtime (system WebView / CEF / Node-based shell, Electron-style) is planned — see [ROADMAP.md](ROADMAP.md).
+A self-contained runtime (system WebView / CEF / Node-based shell, Electron-style) is planned — see [ROADMAP.md](https://github.com/osmarsjunior/proton/blob/main/ROADMAP.md).
 
 ## Contributing
 
-Contributions of every size are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
-Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Contributions of every size are welcome — see [CONTRIBUTING.md](https://github.com/osmarsjunior/proton/blob/main/CONTRIBUTING.md).
+Please follow the [Code of Conduct](https://github.com/osmarsjunior/proton/blob/main/CODE_OF_CONDUCT.md).
 
 ## License
 
-[MIT](LICENSE) © Osmar Jr and Proton contributors. Free to use, modify and distribute.
+[MIT](https://github.com/osmarsjunior/proton/blob/main/LICENSE) © Osmar Jr and Proton contributors. Free to use, modify and distribute.
