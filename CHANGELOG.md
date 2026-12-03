@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## 2.0.1
 
 ### Added
 - `root=` option: serve a parent folder so pages can load sibling folders with `../`.
 
 ### Fixed
+- README images and links use absolute URLs so they render on PyPI.
 - Pages that already include a `main.js` (Proton 1.x) no longer get a second copy injected; the old tag is replaced by the current script.
 
 ## 2.0.0
