@@ -33,6 +33,7 @@ Leia antes [docs/architecture.pt-BR.md](docs/architecture.pt-BR.md) para saber o
 - Código específico de plataforma fica em `browser.py` / `window.py`, nunca em `app.py`.
 - Tudo que a página puder acionar deve continuar seguro (sem `eval`, sem acesso não autenticado).
 - Novos métodos públicos em `snake_case`.
+- **Títulos de PR seguem [Conventional Commits](https://www.conventionalcommits.org/)** (`feat: ...`, `fix: ...`, `docs: ...`): as releases e o changelog são gerados a partir deles. Veja [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Licença
 

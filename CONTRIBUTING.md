@@ -33,6 +33,7 @@ Read [docs/architecture.md](docs/architecture.md) first to see where things live
 - Platform-specific code goes in `browser.py` / `window.py`, never in `app.py`.
 - Anything the page can trigger must stay safe (no `eval`, no unauthenticated access).
 - Add new public methods in `snake_case`.
+- **PR titles follow [Conventional Commits](https://www.conventionalcommits.org/)** (`feat: ...`, `fix: ...`, `docs: ...`): releases and the changelog are generated from them. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Releasing (maintainers)
 
