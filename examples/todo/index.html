@@ -18,5 +18,14 @@
   <button onclick="send(JSON.stringify({ action: 'clear' }))">Clear</button>
   <ul id="list"></ul>
   <div id="count"></div>
+  <script>
+    // Enter in the input adds the task, the same as clicking Add.
+    document.getElementById("task").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        send(JSON.stringify({ action: "add", text: document.getElementById("task").value }));
+      }
+    });
+  </script>
 </body>
 </html>

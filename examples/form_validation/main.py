@@ -19,7 +19,8 @@ def validate(form):
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", form.get("email", "").strip()):
         errors.append("Enter a valid email address.")
     age = form.get("age", "").strip()
-    if not age.isdigit() or not 18 <= int(age) <= 120:
+    # isdecimal(), not isdigit(): "²".isdigit() is True but int("²") raises ValueError.
+    if not age.isdecimal() or not 18 <= int(age) <= 120:
         errors.append("Age must be a number from 18 to 120.")
     if not form.get("terms"):
         errors.append("You must accept the terms.")
@@ -34,7 +35,11 @@ class Gui:
 
     def on_submit(self, data):
         # Returns a dict of the form's fields (by their name), or None if the page does not answer.
-        form = self.proton.get_form_data("form") or {}
+        form = self.proton.get_form_data("form")
+        if form is None:
+            # No answer from the page is not the same as an empty form: say so instead of listing errors.
+            self.proton.set_text_by_id("message", "<span class='error'>The page did not answer. Try again.</span>")
+            return
         errors = validate(form)
         if errors:
             self.proton.set_text_by_id("message", "<span class='error'>" + "<br>".join(errors) + "</span>")

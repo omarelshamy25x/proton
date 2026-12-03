@@ -26,3 +26,7 @@ def test_form_validation_rules():
     assert validate({**good, "email": "not-an-email"}) == ["Enter a valid email address."]
     assert validate({**good, "age": "17"}) == ["Age must be a number from 18 to 120."]
     assert validate({**good, "terms": None}) == ["You must accept the terms."]
+    # "²".isdigit() is True but int("²") raises, so the age check uses isdecimal().
+    assert validate({**good, "age": "²"}) == ["Age must be a number from 18 to 120."]
+    assert validate({**good, "age": "30.5"}) == ["Age must be a number from 18 to 120."]
+    assert validate({**good, "age": " 30 "}) == []

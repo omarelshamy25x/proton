@@ -20,9 +20,9 @@ class Gui:
         self.proton.start(self.run)
 
     def run(self):
-        for color in ("tomato", "gold", "mediumseagreen"):
+        for n, color in enumerate(("tomato", "gold", "mediumseagreen"), start=1):
             self.proton.run_function("setColor", color)
-            self.proton.run_function("addLog", {"text": f"color is now {color}", "n": 1})
+            self.proton.run_function("addLog", {"text": f"color is now {color}", "n": n})
             sleep(1)
 
 
