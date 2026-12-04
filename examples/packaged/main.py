@@ -11,7 +11,7 @@ from proton import Proton
 
 
 def resource_path(name):
-    """Folder of this file when run as a script, PyInstaller's extraction folder when frozen."""
+    """Path of ``name`` next to this file when run as a script, or in PyInstaller's extraction folder when frozen."""
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base, name)
 

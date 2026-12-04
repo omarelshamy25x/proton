@@ -6,7 +6,7 @@ A Proton app is a Python script plus HTML/CSS/JS files, so a one-file executable
 both. A working example lives in [`examples/packaged`](../examples/packaged).
 
 ```bash
-pip install proton pyinstaller        # or: pip install -e . pyinstaller (in a clone)
+pip install proton-gui pyinstaller    # or: pip install -e . pyinstaller (in a clone)
 cd examples/packaged
 pyinstaller --onefile --name packaged-demo \
   --add-data "index.html:." --add-data "style.css:." \
@@ -14,15 +14,20 @@ pyinstaller --onefile --name packaged-demo \
   main.py
 ```
 
-On **Windows** the `--add-data` separator is `;` instead of `:`:
-`--add-data "index.html;."`.
+On **Windows** the `--add-data` separator is `;` instead of `:`, and the `\` line continuation above does not work in PowerShell or `cmd`. Use one line:
+
+```bat
+pyinstaller --onefile --name packaged-demo --add-data "index.html;." --add-data "style.css;." --collect-data proton main.py
+```
 
 ## What has to go inside
 
 1. **Your pages** (HTML, CSS, JS, images): one `--add-data "source:destination"` per file or folder
    (`--add-data "web:web"` copies a whole folder).
 2. **Proton's own script**, `proton/static/main.js`: `--collect-data proton` adds it. Without it the
-   window opens but the page never connects (no `main.js`, so no `signal()` or `get_*`). If you run
+   page never connects (no `main.js`, so no `signal()` or `get_*`): `start()` waits for the page and
+   raises `TimeoutError` ("the browser did not connect to Proton in time"), and the app closes. On
+   Windows the window sits off-screen while it waits. If you run
    PyInstaller against a source folder that is not installed, use
    `--add-data "path/to/proton/static:proton/static"` instead.
 
